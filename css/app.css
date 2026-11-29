@@ -30,6 +30,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--warm);outline-o
 .card h3{font-size:17px;margin:4px 0 4px;letter-spacing:-.01em}
 .card p{font-size:13.5px;color:var(--mute);line-height:1.4}
 .card .badge{position:absolute;top:22px;right:22px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.92);color:#16204a;padding:4px 9px;border-radius:9px}
+.foot a{color:var(--acc)}
 .foot{margin-top:36px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .install{display:none;margin-top:18px;padding:10px 16px;border-radius:12px;background:var(--warm);color:#1b1300;font-weight:800}
 
@@ -72,6 +73,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--warm);outline-o
 .game .acts button.alt{background:#eef1ff;color:#16204a}
 .game .hint{margin-top:8px;font-size:12.5px;color:#3d4fa0;font-weight:700;text-decoration:underline;cursor:pointer}
 .game .hintTxt{display:none;margin-top:4px;font-size:13px;background:#eef1ff;border-radius:8px;padding:6px 8px;line-height:1.4}
+.actbox{right:12px;top:12px;width:290px;background:rgba(255,255,255,.97);color:#16204a;border-radius:16px;padding:12px 14px;font-size:14px;box-shadow:0 8px 26px rgba(10,20,60,.22);display:none;max-height:calc(100% - 96px);overflow:auto;z-index:3}
+.actbox.show{display:block}
+.actbox .ah{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;cursor:pointer;font-size:13px}
+.actbox .tag{padding:3px 9px;border-radius:8px;font-size:12px;font-weight:800;white-space:nowrap}
+.tag.predict{background:#ede9fe;color:#6d28d9}.tag.do{background:#dcfce7;color:#15803d}.tag.explain{background:#fef3c7;color:#b45309}
+.actbox .dots{display:flex;gap:4px;margin:8px 0 10px}.actbox .dots i{flex:1;height:4px;border-radius:4px;background:#e3e7f5}.actbox .dots i.on{background:#7c3aed}
+.actbox .at{line-height:1.5;margin-bottom:10px}
+.actbox .ch{display:block;width:100%;text-align:left;background:#f2f4fb;border:2px solid transparent;border-radius:11px;padding:9px 11px;margin-bottom:6px;font-weight:600;font-size:13.5px;min-height:42px;color:#16204a;line-height:1.35}
+.actbox .ch:not([disabled]):hover{border-color:#c4b5fd}
+.actbox .ch.pick{border-color:#7c3aed;background:#f3efff}.actbox .ch.right{border-color:#16a34a;background:#ecfdf3}.actbox .ch.wrong{border-color:#dc2626;background:#fef2f2}
+.actbox .fb{border-radius:10px;padding:9px 11px;font-size:13.5px;line-height:1.45;margin:6px 0}.fb.ok{background:#ecfdf3;color:#14532d}.fb.no{background:#fef2f2;color:#7f1d1d}.fb.info{background:#f3efff;color:#4c1d95}
+.actbox .wait{border-radius:10px;padding:9px 11px;background:#f2f4fb;font-weight:700;font-size:13.5px;line-height:1.4}.actbox .wait.ok{background:#dcfce7;color:#15803d}
+.actbox .acts{display:flex;gap:6px;margin-top:10px;justify-content:flex-end}
+.actbox .acts button{background:#7c3aed;color:#fff;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13.5px;min-height:40px}
+.actbox .acts button.alt{background:#eef1ff;color:#16204a}
+.actbox .hint{margin-top:8px;font-size:13px;color:#3d4fa0;font-weight:700;text-decoration:underline;cursor:pointer}
+.actbox .hintTxt{display:none;margin-top:4px;font-size:13px;background:#eef1ff;border-radius:8px;padding:7px 9px;line-height:1.45}
+.actbox .sum{font-size:13.5px;padding:5px 0;border-bottom:1px solid #eef1f8;line-height:1.4}.actbox .sum.y{color:#15803d}.actbox .sum.n{color:#b91c1c}.actbox .sum small{color:#5b6795}
+.actbox.min .at,.actbox.min .ch,.actbox.min .fb,.actbox.min .wait,.actbox.min .acts,.actbox.min .hint,.actbox.min .hintTxt,.actbox.min .sum,.actbox.min .dots{display:none!important}
 .banner{left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:.25s cubic-bezier(.2,1.6,.4,1);background:#fff;color:#16204a;border-radius:20px;padding:14px 22px;font-size:22px;font-weight:900;text-align:center;box-shadow:0 14px 40px rgba(10,20,60,.3);pointer-events:none!important;white-space:nowrap;z-index:5}
 .banner small{display:block;font-size:13.5px;font-weight:600;color:#5b6795;margin-top:2px}
 .banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
@@ -126,13 +146,16 @@ canvas.plot{width:100%;height:180px;display:block}
   .sim{grid-template-columns:1fr;grid-template-rows:auto 62dvh auto;height:auto;min-height:100dvh}
   .panel{border-left:0;border-top:1px solid var(--line);overflow:visible}
   .coach{display:none}
-  .mode button{padding:7px 9px;font-size:12px}
+  .top{flex-wrap:wrap;row-gap:8px}
+  .top .mode{order:9;width:100%}
+  .mode button{flex:1;padding:8px 6px;font-size:13px}
   .top .t small{display:none}
   .top .t h2{font-size:15px}
   .banner{top:50%;font-size:19px}
   .hud{font-size:12px;padding:7px 10px}
   .game{width:auto;max-width:210px;font-size:12.5px;padding:8px 11px}
   .bar{bottom:10px;gap:2px}
+  .actbox{left:8px;right:8px;top:8px;width:auto;max-height:52%;font-size:13.5px}
   .bar button{min-width:40px;padding:0 9px;font-size:14px}
   .bar .go{padding:0 14px}
 }
@@ -143,4 +166,5 @@ canvas.plot{width:100%;height:180px;display:block}
   .game{max-width:230px}
 }
 .sim:fullscreen{background:var(--bg)}
-@media (prefers-reduced-motion:reduce){.card,.banner{transition:none}}
+@media (prefers-reduced-motion:reduce){.card,.banner,.sw,.sw::after{transition:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

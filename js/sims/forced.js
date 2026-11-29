@@ -63,6 +63,7 @@ reg({id:'forced',cls:'c',title:'Εξαναγκασμένη Ταλάντωση',s
     const ff=f0();if(ff<.4||ff>3.6)return newRound();target={f0:ff,tol:Math.max(.025,.06-api.G.level*.006)};api.set('f',Math.round((ff*(Math.random()<.5?.5:1.6))*100)/100);reset();vals();locked=false;
     api.game.goal(`Η μάζα και η σταθερά του ελατηρίου είναι <b>κρυφές</b>. Άλλαξε τη συχνότητα του διεγέρτη, περίμενε να σταθεροποιηθεί το πλάτος και βρες τον <b>συντονισμό</b> (±${fmt(target.tol*100,0)}%). Μετά πάτα <b>Κλείδωμα</b>.`,
       'Οι κίτρινες κουκκίδες στην καμπύλη είναι οι μετρήσεις σου. Δοκίμασε συχνότητες δεξιά και αριστερά: όπου το πλάτος είναι μέγιστο, εκεί είναι το f₀.');}
+  let LOG=[];
   vals();reset();
   /* =================== 3D =================== */
   const EQ3=2.1,TOP3=4.9;
@@ -97,6 +98,7 @@ reg({id:'forced',cls:'c',title:'Εξαναγκασμένη Ταλάντωση',s
     drag(k,p,d){if(V3.on)return V3.drag(k,p,d);api.set('f',clamp(Math.round((d.f+(p.x-d.x0)/120)*100)/100,.2,4));win={max:0,t0:t,f:S.f};Am=0;vals();},
    };}});
   return{
+   probe:()=>({meas:meas.slice(),f0:f0(),b:S.b,f:S.f,bLog:LOG.slice()}),probeReset(){LOG=[];},
    frame(dt){if(run){const k=S.slow?.35:S.fast?3:1,n=20,h=dt*k/n;for(let i=0;i<n;i++)step(h);hist.push([t,x,S.y0*Math.sin(ph)]);if(hist.length>1800)hist.shift();
       // amplitude measurement (after settling)
       const tau=2*S.m/S.b,T=1/S.f;if(t-win.t0>Math.min(3*tau,8)){win.max=Math.max(win.max,Math.abs(x));if(t-win.t0>Math.min(3*tau,8)+Math.max(T*2,1)){Am=win.max;api.out('Am',fmt(Am,3)+' m');
@@ -107,7 +109,7 @@ reg({id:'forced',cls:'c',title:'Εξαναγκασμένη Ταλάντωση',s
      if(a==='lock'&&api.isGame()&&target&&!api.G.busy){const r=Math.abs(S.f-target.f0)/target.f0;
        if(r<=target.tol)api.game.win(cx,eqY,`f₀ = ${fmt(target.f0,2)} Hz, εσύ: ${fmt(S.f,2)} Hz`);
        else api.game.miss(S.f<target.f0?'Ψάξε σε μεγαλύτερη συχνότητα':'Ψάξε σε μικρότερη συχνότητα',`Απέχεις ${fmt(r*100,0)}% από το f₀`,`Ήταν f₀ = ${fmt(target.f0,2)} Hz`);}},
-   change(k){if(k==='f'){win={max:0,t0:t,f:S.f};Am=0;api.out('Am','…');}else{if(k!=='y0')meas=[];reset();}if(k!=='f')scale();vals();},
+   change(k){if(k==='b')LOG.push({b:S.b});if(k==='f'){win={max:0,t0:t,f:S.f};Am=0;api.out('Am','…');}else{if(k!=='y0')meas=[];reset();}if(k!=='f')scale();vals();},
    mode(g){['m','k','b','y0'].forEach(k=>api.disable(k,g));if(!g){target=null;meas=[];api.set('m',1);api.set('k',100);api.set('b',1);api.set('f',1);reset();}vals();},
    newRound,
    hit(p){if(V3.on)return V3.hit(p);if(Math.hypot(p.x-cx,p.y-(topY+34))<44)return'motor';return null;},

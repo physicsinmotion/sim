@@ -92,10 +92,12 @@ reg({id:'meeting',cls:'a',title:'Συνάντηση Δύο Σωμάτων',sub:'
     const desc=(n,x,u,a)=>`${n}: x₀ = ${x} m, u₀ = ${fmt(u)} m/s${a?`, a = ${fmt(a)} m/s²`:''}`;
     api.game.goal(`Σύρε την κίτρινη σημαία εκεί που πιστεύεις ότι θα συναντηθούν και πάτα <b>Έλεγχος</b>. Ανοχή ±${lvlTol} m.<br><small>${desc('Α',S.xA,S.uA,S.aA)}<br>${desc('Β',S.xB,S.uB,S.aB)}</small>`,
       `Γράψε x_Α(t) και x_Β(t), βάλε τις ίσες και λύσε ως προς t. Μετά βάλε το t σε μία από τις δύο.`);}
+  let LOG=[];
   solve();reset();
   return{
+   probe:()=>({met:LOG.slice()}),probeReset(){LOG=[];},
    frame(dt){if(run){t+=dt*(S.slow?.35:1);
-      if(met&&!metShown&&t>=met.t){metShown=true;const mx=X(met.x);FX.sparks(mx,roadY+20);SFX.play(Math.sign(S.uA)!==Math.sign(S.uB)&&!S.aA&&!S.aB?'crash':'pop');
+      if(met&&!metShown&&t>=met.t){metShown=true;LOG.push({uA:S.uA,uB:S.uB,aA:S.aA,aB:S.aB,xA:S.xA,xB:S.xB,xm:met.x,tm:met.t,L:S.L});const mx=X(met.x);FX.sparks(mx,roadY+20);SFX.play(Math.sign(S.uA)!==Math.sign(S.uB)&&!S.aA&&!S.aB?'crash':'pop');
         if(api.isGame()&&checking){run=false;t=met.t;api.btn('play',UI.ico.play+' Συνέχεια');const d=Math.abs(flag-met.x);
           if(d<=api.G.tol)api.game.win(mx,roadY,`Συνάντηση στα ${fmt(met.x)} m (t = ${fmt(met.t,2)} s)`);
           else{api.game.miss(flag<met.x?'Πιο δεξιά!':'Πιο αριστερά!',`Η πρόβλεψη απείχε ${fmt(d)} m`,`Συναντήθηκαν στα ${fmt(met.x)} m, t = ${fmt(met.t,2)} s`);setTimeout(()=>{if(api.G.tries>0)reset();},1600);}

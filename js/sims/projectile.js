@@ -39,7 +39,8 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
 
   function fire(){const T=tf(S.h,S.g);shots.push({h:S.h,u0:S.u0,g:S.g,t:0,tf:T,R:S.u0*T,col:COLS[colI++%5],ball:S.ball,landed:false});if(shots.length>6)shots.shift();
     recoil=1;SFX.play('boom');S.paused=false;api.btn('pause',null,false);FX.puff(X(0)+6,Y(S.h)-14,1);api.coachOff();}
-  function land(s){s.landed=true;const B=BALLS[s.ball];
+  let LOG=[];
+  function land(s){s.landed=true;LOG.push({h:s.h,u0:s.u0,g:s.g,tf:s.tf,R:s.R,ball:s.ball});const B=BALLS[s.ball];
     FX.burst(X(s.R),gy-2,{n:B.melon?34:18,v:B.melon?220:130,col:B.melon?['rgba(235,40,60,','rgba(235,40,60,','rgba(40,150,60,']:'rgba(150,110,70,',r:B.melon?4:3});
     SFX.play('thud');results();const d=s.R-target.x;
     if(api.isGame()){if(Math.abs(d)<=tol)api.game.win(X(target.x),gy-4,`+${api.G.tries} αστέρια`);
@@ -211,6 +212,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
   function hudNow(){const s=shots[shots.length-1];if(s){const[x,y]=posAt(s,s.t),uy=s.g*s.t;api.hud([['t',fmt(s.t,2)+' s'],['x',fmt(x)+' m'],['y',fmt(y)+' m'],['u',fmt(Math.hypot(s.u0,uy))+' m/s']]);}
     else api.hud([['t','0,00 s'],['x','0,0 m'],['y',fmt(S.h)+' m'],['u',fmt(S.u0)+' m/s']]);}
   return{
+   probe:()=>({shots:LOG.slice()}),probeReset(){LOG=[];},
    frame(dt){if(!S.paused){const k=S.slow?.35:1;shots.forEach(s=>{if(!s.landed){s.t+=dt*k;if(s.t>=s.tf){s.t=s.tf;land(s);}}});}if(view==='3d'&&V3&&!V3.st.lost){V3.sync(S.paused?0:dt);V3.overlay();}else draw(S.paused?0:dt);api.tick()&&graph();},
    destroy(){if(V3)V3.st.dispose();},
    act(a){if(a==='view'){setView(view==='3d'?'2d':'3d');return;}if(a.startsWith('cam-')){cam=a.slice(4);if(V3){if(cam==='side'){V3.st.theta=0;V3.st.phi=.04;}if(cam==='free'){V3.st.theta=-.55;V3.st.phi=.3;}}camBtns();return;}if(a==='zin'&&V3){V3.st.zoom=clamp(V3.st.zoom*.85,.3,2.5);return;}if(a==='zout'&&V3){V3.st.zoom=clamp(V3.st.zoom*1.18,.3,2.5);return;}if(a==='fire')fire();if(a==='clear'){shots=[];results();}if(a==='pause'){S.paused=!S.paused;api.btn('pause',null,S.paused);}if(a==='slow'){S.slow=!S.slow;api.btn('slow',null,S.slow);}},

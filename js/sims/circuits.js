@@ -18,6 +18,7 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
   UI.theory('Νόμος του Ohm: <code>I = V / R</code><br>Σειρά: <code>R_ολ = R₁ + R₂ + …</code>, ίδιο ρεύμα, οι τάσεις προστίθενται.<br>Παράλληλα: <code>1/R_ολ = 1/R₁ + 1/R₂ + …</code>, ίδια τάση, τα ρεύματα προστίθενται.<br>Ισχύς: <code>P = V·I</code>'),
  build(api){
   const {S,ctx}=api;const VMAX=12;
+  let LOG=[];
   let burnt=[0,0,0,0],closed=true,phase=[0,0,0,0],mainPhase=0,sol=null,layout=null,target=null,scrub=null;
   const groups=()=>S.topo.split('-').map(g=>g.split('').map(Number));
   const Rv=i=>S['R'+(i+1)];
@@ -25,7 +26,7 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
     gR.forEach(r=>Rt+=r);let I,V;
     if(S.ctl==='V'){V=S.V;I=open?0:V/Rt;}else{I=open?0:S.I;V=open?S.V:I*Rt;}
     const el=[];G.forEach((g,gi)=>{const Vg=open?0:I*gR[gi];g.forEach(i=>{el[i]={V:burnt[i]?Vg:Vg,I:burnt[i]?0:Vg/Rv(i),g:gi};});});
-    sol={I,V,Rt:open&&!closed?Rt:Rt,el,open,G};
+    sol={I,V,Rt:open&&!closed?Rt:Rt,el,open,G};LOG.push({topo:S.topo,R:[S.R1,S.R2,S.R3,S.R4],I,V,closed,open,kind:S.kind,ctl:S.ctl,el:el.map(e=>e?{I:e.I,V:e.V}:null)});if(LOG.length>200)LOG.shift();
     api.out('Req',isFinite(Rt)?fmt(Rt,1)+' Ω':'∞ (ανοιχτό)');api.out('It',fmt(I,3)+' A');api.out('Vs',fmt(V,1)+' V');api.out('P',fmt(V*I,2)+' W');
     api.$('[data-table]').innerHTML='<table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;color:#cdd5f5;font-size:13px">'+
       '<tr style="color:#94a0c8"><td>Στοιχείο</td><td style="text-align:right">R</td><td style="text-align:right">V</td><td style="text-align:right">I</td></tr>'+
@@ -94,6 +95,7 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
       `Βρες πρώτα την ολική αντίσταση R_ολ.<br>Για ένα στοιχείο σε σειρά: V = I·R_ολ.<br>Για παράλληλο κλάδο: βρες πρώτα την τάση του κλάδου V = I·R, μετά το ολικό ρεύμα.`);}
   solve();rangesVis();
   return{
+   probe:()=>({log:LOG.slice()}),probeReset(){LOG=[];},
    frame(dt){if(!api.W)return;draw(dt);},
    act(a){if(a==='fix'){burnt=[0,0,0,0];SFX.play('pop');solve();}
      if(a==='sw'){closed=!closed;SFX.play('click');solve();}

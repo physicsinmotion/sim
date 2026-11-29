@@ -27,7 +27,8 @@ reg({id:'inclined',cls:'a',title:'Κεκλιμένο Επίπεδο',sub:'Δυν
     if(Math.abs(vv)<1e-4){if(Math.abs(D)<=S.mu*N+1e-9){T=-D;a=0;st='Ακίνητο (στατική τριβή)';}else{T=-Math.sign(D)*S.mu*N;a=(D+T)/m;st=D>0?'Ανεβαίνει':'Κατεβαίνει';}}
     else{T=-Math.sign(vv)*S.mu*N;a=(D+T)/m;st=vv>0?'Ανεβαίνει':'Κατεβαίνει';}
     return{N,T,a,D,st,th,ph};}
-  function reset(){s=s0;v=0;t=0;Q=0;WF=0;hist=[[0,s,0]];run=false;status='';testing=false;stuckT=0;api.btn('play',UI.ico.play+' Έναρξη');values();}
+  let LOG=[],logged=false;
+  function reset(){logged=false;s=s0;v=0;t=0;Q=0;WF=0;hist=[[0,s,0]];run=false;status='';testing=false;stuckT=0;api.btn('play',UI.ico.play+' Έναρξη');values();}
   function values(){const f=forces(v);api.out('N',fmt(f.N)+' N');api.out('T',fmt(Math.abs(f.T))+' N');api.out('a',fmt(f.a,2)+' m/s²');api.out('state',status||f.st);lastA=f.a;}
   function step(dt){const n=8,h=dt/n;for(let i=0;i<n;i++){const f=forces(v);let nv=v+f.a*h;
       if(Math.abs(v)>1e-4&&Math.sign(nv)!==Math.sign(v)){nv=0;}
@@ -88,7 +89,8 @@ reg({id:'inclined',cls:'a',title:'Κεκλιμένο Επίπεδο',sub:'Δυν
       `Στο όριο: w_x = T → mg·ημθ = μ·mg·συνθ → εφθ = μ<br>θ = τοξεφ(${fmt(mu,2)}) = ;`);}
   matNote();reset();
   return{
-   frame(dt){if(run){step(dt*(S.slow?.35:1));values();
+   probe:()=>({runs:LOG.slice()}),probeReset(){LOG=[];},
+   frame(dt){if(run){step(dt*(S.slow?.35:1));values();if(!logged&&(t>1.2||status.startsWith('Έφτασε'))){logged=true;LOG.push({m:S.m,mu:S.mu,th:S.th,F:S.F,slid:Math.abs(s-s0)>.02,a:forces(v).a});}
       if(Math.abs(v)<1e-4&&Math.abs(forces(0).a)<1e-9){stuckT+=dt;}else stuckT=0;
       if(testing&&t>1.2){testing=false;run=false;const moved=Math.abs(s-s0)>.02;
         if(!moved)api.game.miss('Δεν κουνιέται!','Η στατική τριβή το κρατάει. Μεγάλωσε τη γωνία.',`Η οριακή γωνία ήταν ≈ ${fmt(thc,1)}°`);

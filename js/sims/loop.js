@@ -27,12 +27,13 @@ reg({id:'loop',cls:'b',title:'Κατακόρυφη Ανακύκλωση',sub:'Ε
     if(Math.floor((st.phi+Math.PI)/(2*Math.PI))>Math.floor((prev+Math.PI)/(2*Math.PI))&&st.phi>0){st.loops++;onLoop();}
     st.maxPhi=Math.max(st.maxPhi,Math.abs(st.phi));
     if(tension(st.phi,st.w)<-1e-6){const p=st.phi;st.mode='free';st.x=S.R*Math.sin(p);st.y=-S.R*Math.cos(p);st.vx=S.R*st.w*Math.cos(p);st.vy=S.R*st.w*Math.sin(p);st.slackAt=p;
-      setStatus('Χαλάρωσε το νήμα!');SFX.play('miss');if(testing)gameResult(false);}}
+      LOG.push({ev:'slack',u0:S.u0,R:S.R});setStatus('Χαλάρωσε το νήμα!');SFX.play('miss');if(testing)gameResult(false);}}
   function stepFree(h){st.vy-=g*h;st.x+=st.vx*h;st.y+=st.vy*h;const d=Math.hypot(st.x,st.y);
     if(st.mode==='free'&&d>=S.R){// rope taut again
       const nx=st.x/d,ny=st.y/d,vr=st.vx*nx+st.vy*ny;if(vr>0){st.vx-=vr*nx;st.vy-=vr*ny;}st.x=nx*S.R;st.y=ny*S.R;const phi=Math.atan2(st.x,-st.y);st.phi=phi;st.w=(st.vx*Math.cos(phi)+st.vy*Math.sin(phi))/S.R;st.mode='rope';SFX.play('thud');}
     if(st.y<-S.R-0.6){st.y=-S.R-.6;FX.burst(X(st.x),Y(st.y),{n:12,col:'rgba(120,90,60,',v:90});SFX.play('thud');st.mode='ground';run=false;api.btn('play',UI.ico.play+' Ξανά');}}
-  function onLoop(){if(!testing){setStatus('Ανακύκλωση! ('+st.loops+')');SFX.play('pop');}else gameResult(true);}
+  let LOG=[];
+  function onLoop(){LOG.push({ev:'loop',u0:S.u0,R:S.R});if(!testing){setStatus('Ανακύκλωση! ('+st.loops+')');SFX.play('pop');}else gameResult(true);}
   function gameResult(ok){testing=false;const umin=Math.sqrt(5*g*S.R);const p=pos();
     if(!ok)api.game.miss('Χαλάρωσε το νήμα!','Χρειάζεται μεγαλύτερη ταχύτητα κάτω.',`Ελάχιστη: √(5gR) = ${fmt(umin,2)} m/s`);
     else if(S.u0<=umin*1.05+1e-9)api.game.win(X(p.x),Y(p.y),`u₀ = ${fmt(S.u0,1)} m/s ≈ √(5gR) = ${fmt(umin,2)}`);
@@ -109,6 +110,7 @@ reg({id:'loop',cls:'b',title:'Κατακόρυφη Ανακύκλωση',sub:'Ε
     drag(k,p,d){if(V3.on)return V3.drag(k,p,d);api.set('u0',clamp(Math.round((d.u+(p.x-d.x0)/14)*10)/10,0,16));reset();},
    };}});
   return{
+   probe:()=>({log:LOG.slice(),umin:Math.sqrt(5*g*S.R)}),probeReset(){LOG=[];},
    frame(dt){if(run){const k=S.slow?.35:1,n=20,h=dt*k/n;for(let i=0;i<n;i++){if(st.mode==='rope')stepRope(h);else if(st.mode==='free'||st.mode==='cut')stepFree(h);if(!run)break;}t+=dt*k;
       const p=pos(),v=vel();trail.push([p.x,p.y]);if(trail.length>240)trail.shift();hist.push([t,st.mode==='rope'?tension(st.phi,st.w):0,Math.hypot(v.x,v.y)]);if(hist.length>1500)hist.shift();
       if(st.mode==='rope'&&!status.startsWith('Χαλ')&&st.loops===0&&Math.abs(st.w)<.02&&st.maxPhi<Math.PI/2)setStatus('Ταλαντώνεται σαν εκκρεμές');

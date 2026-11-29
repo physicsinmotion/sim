@@ -28,7 +28,8 @@ reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Από
     if(d>0){const T=2*Math.PI/Math.sqrt(d);api.out('T',fmt(T,2)+' s');api.out('r',fmt(Math.exp(L*T),2));}else{api.out('T','–');api.out('r','–');}
     api.out('th',L>0?fmt(Math.LN2/L,2)+' s':'∞');api.out('reg',d>1e-6?(L<.02?'Σχεδόν αμείωτη':'Υποκρίσιμη (ταλαντώνεται)'):Math.abs(d)<=1e-6?'Κρίσιμη':'Υπερκρίσιμη (δεν ταλαντώνεται)');
     if(api.isGame()){api.out('L','?');api.out('th','?');api.out('r','?');}}
-  function reset(keep){x=keep?x:S.A0*sgn;v=0;t=0;hist=[];peaks=[];run=false;api.btn('play',UI.ico.play+' Άφησέ το');}
+  let LOG=[],logged=false;
+  function reset(keep){logged=false;x=keep?x:S.A0*sgn;v=0;t=0;hist=[];peaks=[];run=false;api.btn('play',UI.ico.play+' Άφησέ το');}
   const acc=(x,v)=>(-S.k*x-S.b*v)/S.m;
   function step(h){const a1=acc(x,v),k1x=v,k2x=v+h/2*a1,a2=acc(x+h/2*k1x,k2x),k3x=v+h/2*a2,a3=acc(x+h/2*k2x,k3x),k4x=v+h*a3,a4=acc(x+h*k3x,k4x);
     const nx=x+h/6*(k1x+2*k2x+2*k3x+k4x),nv=v+h/6*(a1+2*a2+2*a3+a4);if(v>0&&nv<=0)peaks.push([t,nx]);x=nx;v=nv;t+=h;}
@@ -107,7 +108,8 @@ reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Από
     up(){release();},
    };}});
   return{
-   frame(dt){if(run&&!grab){const k=S.slow?.35:1,n=10,h=dt*k/n;for(let i=0;i<n;i++)step(h);hist.push([t,x,.5*S.k*x*x+.5*S.m*v*v]);if(hist.length>3000)hist.shift();
+   probe:()=>({runs:LOG.slice()}),probeReset(){LOG=[];},
+   frame(dt){if(run&&!grab){const k=S.slow?.35:1,n=10,h=dt*k/n;for(let i=0;i<n;i++)step(h);if(!logged&&t>3){logged=true;LOG.push({liq:S.liq,b:S.b,m:S.m,k:S.k,L:S.b/(2*S.m),w0:Math.sqrt(S.k/S.m),A0:S.A0});}hist.push([t,x,.5*S.k*x*x+.5*S.m*v*v]);if(hist.length>3000)hist.shift();
       if(checkAt&&t>=target.th){const ok=Math.abs(S.b-target.bNeed)/target.bNeed<=.08;checkAt=null;
         if(ok)api.game.win(cx,eqY,`Με b = ${fmt(S.b,2)} kg/s, t½ = ${fmt(2*S.m*Math.LN2/S.b,2)} s`);
         else api.game.miss(S.b<target.bNeed?'Σβήνει πολύ αργά':'Σβήνει πολύ γρήγορα',`Με αυτό το b: t½ = ${fmt(S.b>0?2*S.m*Math.LN2/S.b:Infinity,2)} s`,`Χρειαζόταν b ≈ ${fmt(target.bNeed,2)} kg/s`);}}

@@ -19,9 +19,10 @@ reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'�
   let t=0,run=true,th1=0,th2=S.ph2*Math.PI/180,cut=null,tr1=[],tr2=[],hist=[],basket=null,shot=null,revs=0;
   let cx=0,cy=0,sc=60;const P=(r,a)=>({x:cx+r*sc*Math.cos(a),y:cy-r*sc*Math.sin(a)});
   const omega=(T,d)=>d*2*Math.PI/T;
-  function vals(){const u=2*Math.PI*S.R/S.T,a=u*u/S.R;api.out('u',fmt(u,2)+' m/s');api.out('w',fmt(2*Math.PI/S.T,2)+' rad/s');api.out('f',fmt(1/S.T,2)+' Hz');api.out('a',fmt(a,2)+' m/s²');api.out('F',fmt(S.m*a,2)+' N');}
+  let LOG=[];
+  function vals(){const u=2*Math.PI*S.R/S.T,a=u*u/S.R;LOG.push({R:S.R,T:S.T,a,u});if(LOG.length>300)LOG.shift();api.out('u',fmt(u,2)+' m/s');api.out('w',fmt(2*Math.PI/S.T,2)+' rad/s');api.out('f',fmt(1/S.T,2)+' Hz');api.out('a',fmt(a,2)+' m/s²');api.out('F',fmt(S.m*a,2)+' N');}
   function reset(){t=0;th1=0;th2=S.ph2*Math.PI/180;cut=null;tr1=[];tr2=[];hist=[];revs=0;run=true;shot=null;api.btn('play',UI.ico.pause+' Παύση');api.btn('cut',UI.ico.scissors+' Κόψε');vals();}
-  function doCut(){if(cut)return;const u=2*Math.PI*S.R/S.T;const p=P(S.R,th1);const dirA=th1+S.dir*Math.PI/2;cut={x:S.R*Math.cos(th1),y:S.R*Math.sin(th1),vx:u*Math.cos(dirA),vy:u*Math.sin(dirA),t:0};
+  function doCut(){if(cut)return;LOG.push({cut:true});const u=2*Math.PI*S.R/S.T;const p=P(S.R,th1);const dirA=th1+S.dir*Math.PI/2;cut={x:S.R*Math.cos(th1),y:S.R*Math.sin(th1),vx:u*Math.cos(dirA),vy:u*Math.sin(dirA),t:0};
     SFX.play('snip');FX.sparks(cx+(p.x-cx)*.5,cy+(p.y-cy)*.5);api.btn('cut','Κομμένο!');api.coachOff();
     if(api.isGame()&&basket){const b=basket;const dx=b.x-cut.x,dy=b.y-cut.y,vl=Math.hypot(cut.vx,cut.vy);const along=(dx*cut.vx+dy*cut.vy)/vl,perp=Math.abs(dx*cut.vy-dy*cut.vx)/vl;shot={along,perp,hit:along>0&&perp<=b.r,done:false};}}
   function draw(){const W=api.W,H=api.H,c=ctx;cx=W/2;cy=(H-70)/2+10;sc=Math.min(W,H-110)*.4/3.1;
@@ -109,6 +110,7 @@ reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'�
     drag(k,p){const h=st.rayPlane(p.x,p.y,V(0,1,0),-rb);if(!h)return;const x=h.x,y=-h.z;api.set('R',clamp(Math.round(Math.hypot(x,y)*10)/10,.5,3));th1=Math.atan2(y,x);t1=[];tr1=[];hist=[];vals();},
    };}});
   return{
+   probe:()=>({log:LOG.slice()}),probeReset(){LOG=[];},
    frame(dt){const k=S.slow?.35:1;
      if(run){const d=dt*k;t+=d;if(!cut){const prev=th1;th1+=omega(S.T,S.dir)*d;if(Math.floor(Math.abs(th1)/(2*Math.PI))>Math.floor(Math.abs(prev)/(2*Math.PI)))revs++;}
        else{cut.x+=cut.vx*d;cut.y+=cut.vy*d;cut.t+=d;

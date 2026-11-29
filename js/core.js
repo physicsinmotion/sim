@@ -7,6 +7,7 @@ const CLS={g:['Γ΄ Γυμνασίου','#ffb547'],a:['Α΄ Λυκείου','#7c
 const fmt=(v,d=1)=>{if(!isFinite(v))return'–';const r=v.toFixed(d);return(/^-0[,.]?0*$/.test(r)?r.slice(1):r).replace('.',',');};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const reg=s=>PL.sims.push(s);
+const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 const DPR=()=>Math.min(2,window.devicePixelRatio||1);
 const store={get(k,d){try{const v=localStorage.getItem('pl-'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('pl-'+k,JSON.stringify(v));}catch(e){}}};
 
@@ -50,7 +51,7 @@ function spring(c,x1,y1,x2,y2,coils=12,amp=9,col='#16204a',w=2.5){const L=Math.h
 
 /* ---------------- particles ---------------- */
 const FX=(()=>{let P=[];return{
-  burst(x,y,o={}){if(P.length>700)return;const n=o.n||16;for(let i=0;i<n;i++){const a=(o.a0??-Math.PI)+(o.spread??Math.PI)*Math.random(),v=(o.v||120)*(.4+Math.random()*.8);
+  burst(x,y,o={}){if(P.length>700||RM())return;const n=o.n||16;for(let i=0;i<n;i++){const a=(o.a0??-Math.PI)+(o.spread??Math.PI)*Math.random(),v=(o.v||120)*(.4+Math.random()*.8);
     const col=Array.isArray(o.col)?o.col[i%o.col.length]:(o.col||'rgba(150,110,70,');
     P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:(o.life||.8)*(.6+Math.random()*.6),c:col,r:(o.r||3)*(.6+Math.random()*.8),grav:o.grav??520,sq:o.sq,grow:o.grow});}},
   puff(x,y,dir=1){this.burst(x,y,{n:14,a0:dir>0?-.8:Math.PI-.8,spread:1.6,v:120,col:'rgba(240,240,240,',r:6,grav:-30,grow:1,life:.7});},
@@ -104,14 +105,22 @@ function mount(sim,root){
   const game=!!sim.game;
   root.innerHTML=`<div class="sim">
    <div class="top"><button class="back" aria-label="Πίσω">←</button><div class="t"><h2>${sim.title}</h2><small>${CLS[sim.cls][0]}${sim.sub?' · '+sim.sub:''}</small></div><div class="sp"></div><button class="back fs" aria-label="Πλήρης οθόνη" title="Πλήρης οθόνη (F)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    ${game?`<div class="mode"><button data-m="explore" class="on">Εξερεύνηση</button><button data-m="game">Παιχνίδι ★</button></div>`:''}</div>
+    ${game||sim.activity?`<div class="mode" role="tablist" aria-label="Τρόπος"><button data-m="explore" class="on">Εξερεύνηση</button>${sim.activity?'<button data-m="act">Διερεύνηση</button>':''}${game?'<button data-m="game">Παιχνίδι ★</button>':''}</div>`:''}</div>
    <div class="scene"><canvas></canvas><div class="ov hud"></div>${sim.overlay||''}
     <div class="ov game"><div class="lv" data-g="toggle" title="Σύμπτυξη"><span>▾ Επίπεδο <span data-g="lv">1</span></span><span class="stars" data-g="sc">★ 0</span></div><div class="goal" data-g="goal"></div><div class="tries" data-g="tries"></div><div class="acts" data-g="acts">${sim.gameActs||''}</div><div class="hint" data-g="hint">Θέλω βοήθεια</div><div class="hintTxt" data-g="hintTxt"></div></div>
+    <div class="ov actbox" role="region" aria-label="Διερεύνηση" aria-live="polite"></div>
     ${sim.coach?`<div class="ov coach">${sim.coach}</div>`:''}<div class="ov banner"></div><div class="tip"></div>
     <div class="ov bar">${sim.bar||''}<button data-act="snd" class="${PL.mute?'':'on'}" title="Ήχος">${UI.ico.snd}</button></div></div>
    <aside class="panel">${sim.panel||''}</aside></div>`;
   const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
   const cv=$('.scene>canvas'),ctx=cv.getContext('2d'),scene=$('.scene');
+  /* accessibility */
+  cv.setAttribute('role','img');cv.setAttribute('aria-label',sim.title+': διαδραστική προσομοίωση. Χρησιμοποίησε τα χειριστήρια στο πλάι για να αλλάξεις τις τιμές.');
+  $('.banner').setAttribute('role','status');$('.banner').setAttribute('aria-live','polite');$('.hud').setAttribute('aria-hidden','true');
+  root.querySelectorAll('button[title]:not([aria-label])').forEach(b=>b.setAttribute('aria-label',b.title));
+  root.querySelectorAll('.sw').forEach(b=>{b.setAttribute('role','switch');b.setAttribute('aria-checked',b.classList.contains('on'));});
+  root.querySelectorAll('.seg button,.mode button').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
+  new MutationObserver(ms=>ms.forEach(m=>{const b=m.target;if(b.classList.contains('sw'))b.setAttribute('aria-checked',b.classList.contains('on'));else if(b.closest&&b.closest('.seg,.mode'))b.setAttribute('aria-pressed',b.classList.contains('on'));})).observe(root,{subtree:true,attributes:true,attributeFilter:['class']});
   const S=sim.state?structuredClone(sim.state):{};S.mode='explore';
   const api={root,$,$$,cv,ctx,S,W:0,H:0,dt:0,
     isGame:()=>S.mode==='game'&&!api.dead,
@@ -160,11 +169,37 @@ function mount(sim,root){
   const fsBtn=$('.fs');if(!document.fullscreenEnabled)fsBtn.style.display='none';
   api.fullscreen=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else root.querySelector('.sim').requestFullscreen();}catch(e){}};fsBtn.onclick=api.fullscreen;
   $$('.mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;$$('.mode button').forEach(x=>x.classList.toggle('on',x===b));
-    const gm=S.mode==='game';$('.game').classList.toggle('show',gm);FX.clear();api.tip();inst.mode&&inst.mode(gm);if(gm){G.level=1;G.score=0;api.game.round();}});
+    const gm=S.mode==='game',am=S.mode==='act';$('.game').classList.toggle('show',gm);$('.actbox').classList.toggle('show',am);FX.clear();api.tip();inst.mode&&inst.mode(gm);if(gm){G.level=1;G.score=0;api.game.round();}
+    if(am){api.coachOff();if(ACT.i>=sim.activity.length){ACT.i=0;ACT.ans={};ACT.perm={};}enterStep();}});
+  /* ---------- Διερεύνηση (guided inquiry) ---------- */
+  const ACT={i:0,ans:{},ok:false,t:0};api.ACT=ACT;
+  const KIND={predict:'Πρόβλεψε',do:'Δοκίμασε',explain:'Εξήγησε'};
+  function enterStep(){ACT.ok=false;ACT.t=0;const s=sim.activity[ACT.i];if(s){inst.probeReset&&inst.probeReset();try{s.setup&&s.setup(api);}catch(e){console.error(e);}}actRender();}
+  function actRender(){const box=$('.actbox'),steps=sim.activity;if(!box||!steps)return;const min=box.classList.contains('min')?' ':'';
+    if(ACT.i>=steps.length){const preds=steps.map((s,i)=>s.kind==='predict'?[s,i]:null).filter(Boolean);
+      box.innerHTML=`<div class="ah" data-a="min"><span>Διερεύνηση ολοκληρώθηκε</span><span class="tag do">✓</span></div><div class="at">Μπράβο! Δες πώς πήγαν οι προβλέψεις σου:</div>`+
+        preds.map(([s,i])=>{const ok=ACT.ans[i]===s.correct;return`<div class="sum ${ok?'y':'n'}">${ok?'✓':'✗'} ${s.short}: <b>${s.choices[ACT.ans[i]]??'–'}</b>${ok?'':`<br><small>Σωστό: ${s.choices[s.correct]}</small>`}</div>`;}).join('')+
+        `<div class="acts"><button data-a="restart" class="alt">Ξανά από την αρχή</button></div>`;store.set('act-'+sim.id,1);return;}
+    const s=steps[ACT.i],a=ACT.ans[ACT.i];let h=`<div class="ah" data-a="min"><span>▾ Διερεύνηση · ${ACT.i+1}/${steps.length}</span><span class="tag ${s.kind}">${KIND[s.kind]}</span></div><div class="dots">${steps.map((_,i)=>`<i class="${i<=ACT.i?'on':''}"></i>`).join('')}</div><div class="at">${s.text}</div>`;
+    if(s.choices){ACT.perm=ACT.perm||{};const ord=ACT.perm[ACT.i]||(ACT.perm[ACT.i]=s.choices.map((_,i)=>i).sort(()=>Math.random()-.5));h+=ord.map(i=>[s.choices[i],i]).map(([c,i])=>{let cl='ch';if(a!=null){if(s.kind==='explain'){if(i===s.correct)cl+=' right';else if(i===a)cl+=' wrong';}else if(i===a)cl+=' pick';}return`<button class="${cl}" data-c="${i}" ${a!=null?'disabled':''}>${c}</button>`;}).join('');
+      if(a!=null){if(s.kind==='predict')h+=`<div class="fb info">Η πρόβλεψή σου καταγράφηκε. Τώρα ας το ελέγξουμε!</div>`;else h+=`<div class="fb ${a===s.correct?'ok':'no'}">${a===s.correct?'Σωστά! ':'Όχι ακριβώς. '}${s.why||''}</div>`;
+        h+=`<div class="acts"><button data-a="next">Συνέχεια →</button></div>`;}}
+    else if(s.kind==='do'){h+=`<div class="wait ${ACT.ok?'ok':''}">${ACT.ok?'✓ Το έκανες!'+(s.done?' '+s.done:''):'Περιμένω να το δοκιμάσεις στην προσομοίωση…'}</div>`+(s.hint&&!ACT.ok?`<div class="hint" data-a="hint">Βοήθεια</div><div class="hintTxt">${s.hint}</div>`:'')+
+      `<div class="acts">${ACT.ok?'<button data-a="next">Συνέχεια →</button>':'<button data-a="next" class="alt">Παράλειψη</button>'}</div>`;}
+    box.innerHTML=h;}
+  api.act={render:actRender};
+  $('.actbox').addEventListener('click',e=>{const c=e.target.closest('[data-c]'),a=e.target.closest('[data-a]');
+    if(c&&!c.disabled){ACT.ans[ACT.i]=+c.dataset.c;const s=sim.activity[ACT.i];SFX.play(s.kind==='explain'?(+c.dataset.c===s.correct?'win':'miss'):'pop');actRender();return;}
+    if(!a)return;const k=a.dataset.a;if(k==='min'){$('.actbox').classList.toggle('min');return;}
+    if(k==='hint'){const t=a.nextElementSibling;if(t)t.style.display=t.style.display==='block'?'none':'block';return;}
+    if(k==='next'){ACT.i++;SFX.play('click');enterStep();}if(k==='restart'){ACT.i=0;ACT.ans={};ACT.perm={};enterStep();}});
+  api.actTick=dt=>{if(S.mode!=='act'||api.dead)return;const s=sim.activity[ACT.i];if(!s||s.kind!=='do'||ACT.ok)return;ACT.t+=dt;if(ACT.t<.3)return;ACT.t=0;
+    let ok=false;try{ok=!!s.check(Object.assign({S},inst.probe?inst.probe():{}));}catch(e){}
+    if(ok){ACT.ok=true;SFX.play('win');FX.confetti(api.W/2,api.H*.4);actRender();}};
   /* pointer */
   let drag=null;
   const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
-  cv.addEventListener('pointerdown',e=>{const p=pos(e);if(innerWidth<700&&api.isGame())$('.game').classList.add('min');const k=inst.hit&&inst.hit(p);
+  cv.addEventListener('pointerdown',e=>{const p=pos(e);if(innerWidth<700&&api.isGame())$('.game').classList.add('min');if(innerWidth<700&&S.mode==='act')$('.actbox').classList.add('min');const k=inst.hit&&inst.hit(p);
     if(k){cv.setPointerCapture(e.pointerId);drag={k,x0:p.x,y0:p.y,moved:false};api.tip();inst.down&&inst.down(k,p,drag);api.coachOff();return;}
     inst.tap&&inst.tap(p);});
   cv.addEventListener('pointermove',e=>{const p=pos(e);if(!drag){const k=inst.hit&&inst.hit(p);cv.style.cursor=k?(inst.cursor?inst.cursor(k):'grab'):'default';return;}
@@ -177,14 +212,14 @@ function mount(sim,root){
     $$('canvas.plot').forEach(p=>{const pb=p.getBoundingClientRect();p.width=Math.round(pb.width*r);p.height=Math.round(pb.height*r);});inst.resize&&inst.resize();}
   const ro=new ResizeObserver(resize);ro.observe(scene);ro.observe($('.panel'));
   api._ro=ro;resize();render();
-  return{api,inst,frame(dt){api.dt=dt;const r=DPR();ctx.setTransform(r,0,0,r,0,0);api._pt=(api._pt||0)+dt;inst.frame(dt);FX.draw(ctx,dt);},destroy(){api.dead=true;ac.abort();ro.disconnect();inst.destroy&&inst.destroy();FX.clear();}};
+  return{api,inst,frame(dt){api.dt=dt;const r=DPR();ctx.setTransform(r,0,0,r,0,0);api._pt=(api._pt||0)+dt;inst.frame(dt);FX.draw(ctx,dt);api.actTick&&api.actTick(dt);},destroy(){api.dead=true;ac.abort();ro.disconnect();inst.destroy&&inst.destroy();FX.clear();}};
 }
 
 /* ---------------- home + routing ---------------- */
 function renderHome(f='all'){const g=document.getElementById('grid');g.innerHTML='';
   PL.sims.filter(s=>f==='all'||s.cls===f).forEach(s=>{const b=document.createElement('button');b.className='card';
-    const best=store.get('best-'+s.id,0);
-    b.innerHTML=`<canvas class="art"></canvas>${best?`<span class="badge">★ ${best}</span>`:s.isNew?'<span class="badge">Νέο</span>':''}<span class="tag" style="color:${CLS[s.cls][1]}">${CLS[s.cls][0]}</span><h3>${s.title}</h3><p>${s.desc}</p>`;
+    const best=store.get('best-'+s.id,0),actDone=store.get('act-'+s.id,0);
+    b.innerHTML=`<canvas class="art"></canvas>${best||actDone?`<span class="badge">${[best?'★ '+best:'',actDone?'✓ Διερεύνηση':''].filter(Boolean).join(' · ')}</span>`:s.isNew?'<span class="badge">Νέο</span>':''}<span class="tag" style="color:${CLS[s.cls][1]}">${CLS[s.cls][0]}</span><h3>${s.title}</h3><p>${s.desc}</p>`;
     b.onclick=()=>go(s.id);g.appendChild(b);
     requestAnimationFrame(()=>{const cv=b.querySelector('canvas'),r=DPR(),w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;const c=cv.getContext('2d');c.scale(r,r);
       const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#1a2350');gr.addColorStop(1,'#111832');c.fillStyle=gr;c.beginPath();c.roundRect(0,0,w,h,12);c.fill();
@@ -193,7 +228,7 @@ function go(id){const home=id==='home'||!PL.sims.find(s=>s.id===id);
   if(location.hash.slice(1)!==(home?'':id)){location.hash=home?'':id;return;}
   if(PL.cur){PL.cur.destroy();PL.cur=null;}
   document.getElementById('home').classList.toggle('on',home);document.getElementById('simView').classList.toggle('on',!home);
-  if(!home){const sim=PL.sims.find(s=>s.id===id);PL.cur=mount(sim,document.getElementById('simView'));document.title=sim.title+' · PiM SIM';}
+  if(!home){const sim=PL.sims.find(s=>s.id===id);PL.cur=mount(sim,document.getElementById('simView'));try{document.querySelector('#simView .back').focus({preventScroll:true});}catch(e){}document.title=sim.title+' · PiM SIM';}
   else document.title='PiM SIM · Physics in Motion';
   window.scrollTo(0,0);}
 let _lt=0;function _loop(ts){const dt=_lt?Math.min(.05,(ts-_lt)/1000):0;_lt=ts;if(PL.cur){try{PL.cur.frame(dt);}catch(e){console.error(e);}}requestAnimationFrame(_loop);}
