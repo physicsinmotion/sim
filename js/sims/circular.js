@@ -8,12 +8,12 @@ reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'�
  overlay:K3.tool([['34','3/4'],['top','Από πάνω'],['low','Χαμηλά'],['follow','Πάνω στη σφαίρα']]),
  state:{R:2,T:2,m:1,dir:1,two:false,R2:1,T2:2,ph2:90,uv:true,av:true,Fv:false,trail:true,proj:false,plot:'x',slow:false},
  panel:
-  UI.sec('Σώμα 1',UI.range('R','Ακτίνα R',.5,3,.1,2,'m',1)+UI.range('T','Περίοδος T',.5,6,.1,2,'s',1)+UI.range('m','Μάζα m',.2,5,.1,1,'kg',1)+UI.segRow('dir','Φορά',[[1,'Αριστερόστροφα'],[-1,'Δεξιόστροφα']],1))+
-  UI.sec('Σύγκριση',UI.sw('two','2ο σώμα','#ff8f00',false)+'<div data-two style="display:none;margin-top:10px">'+UI.range('R2','Ακτίνα R₂',.5,3,.1,1,'m',1)+UI.range('T2','Περίοδος T₂',.5,6,.1,2,'s',1)+UI.range('ph2','Αρχική θέση',0,355,5,90,'°',0)+'</div>')+
-  UI.sec('Εμφάνιση',UI.sw('uv','Ταχύτητα u','#00a86b',true)+UI.sw('av','Κεντρομόλος επιτάχυνση','#e53935',true)+UI.sw('Fv','Δύναμη (τάση νήματος)','#7c3aed',false)+UI.sw('trail','Ίχνος','#7c9cff',true)+UI.sw('proj','Σκιά στον άξονα x','#94a0c8',false))+
-  UI.sec('Μεγέθη σώματος 1',UI.res([['u','Ταχύτητα u'],['w','Γωνιακή ω'],['f','Συχνότητα f'],['a','Κεντρομόλος a'],['F','Κεντρομόλος F'],['n','Περιστροφές']]))+
-  UI.plot('plot','Διάγραμμα',[['x','x(t)'],['th','θ(t)']],'x')+
-  UI.theory('<code>u = 2πR / T</code>, <code>ω = 2π / T</code>, <code>u = ω·R</code><br>Κεντρομόλος επιτάχυνση: <code>a = u² / R = ω²R</code><br>Κεντρομόλος δύναμη: <code>F = m·u² / R</code><br>Αν κοπεί το νήμα, το σώμα συνεχίζει ευθύγραμμα κατά την εφαπτομένη.'),
+  UI.sec('Σώμα 1',UI.range('R','Ακτίνα $R$',.5,3,.1,2,'m',1)+UI.range('T','Περίοδος $T$',.5,6,.1,2,'s',1)+UI.range('m','Μάζα $m$',.2,5,.1,1,'kg',1)+UI.segRow('dir','Φορά',[[1,'Αριστερόστροφα'],[-1,'Δεξιόστροφα']],1))+
+  UI.sec('Σύγκριση',UI.sw('two','2ο σώμα','#ff8f00',false)+'<div data-two style="display:none;margin-top:10px">'+UI.range('R2','Ακτίνα $R_2$',.5,3,.1,1,'m',1)+UI.range('T2','Περίοδος $T_2$',.5,6,.1,2,'s',1)+UI.range('ph2','Αρχική θέση',0,355,5,90,'°',0)+'</div>')+
+  UI.sec('Εμφάνιση',UI.sw('uv','Ταχύτητα $u$','#00a86b',true)+UI.sw('av','Κεντρομόλος επιτάχυνση $α_κ$','#e53935',true)+UI.sw('Fv','Κεντρομόλος δύναμη $F_κ$ (τάση νήματος)','#7c3aed',false)+UI.sw('trail','Ίχνος','#7c9cff',true)+UI.sw('proj','Σκιά στον άξονα $x$','#94a0c8',false))+
+  UI.sec('Μεγέθη σώματος 1',UI.res([['u','Ταχύτητα $u$'],['w','Γωνιακή ταχύτητα $ω$'],['f','Συχνότητα $f$'],['a','Κεντρομόλος $α_κ$'],['F','Κεντρομόλος $F_κ$'],['n','Περιστροφές $N$']]))+
+  UI.plot('plot','Διάγραμμα',[['x','$x(t)$'],['th','$θ(t)$']],'x')+
+  UI.theory('$u = \\frac{2πR}{T}$, $ω = \\frac{2π}{T}$, $u = ωR$<br>Κεντρομόλος επιτάχυνση: $α_κ = \\frac{u^2}{R} = ω^2 R$<br>Κεντρομόλος δύναμη: $F_κ = m \\frac{u^2}{R}$<br>Αν κοπεί το νήμα, το σώμα συνεχίζει ευθύγραμμα κατά την εφαπτομένη.'),
  build(api){
   const {S,ctx}=api;
   let t=0,run=true,th1=0,th2=S.ph2*Math.PI/180,cut=null,tr1=[],tr2=[],hist=[],basket=null,shot=null,revs=0;
@@ -34,14 +34,14 @@ reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'�
     if(basket){const b=P(Math.hypot(basket.x,basket.y),Math.atan2(basket.y,basket.x)),br=basket.r*sc;c.fillStyle='rgba(255,111,168,.18)';c.beginPath();c.arc(b.x,b.y,br,0,7);c.fill();c.strokeStyle='#ff2d6f';c.lineWidth=4;c.stroke();
       c.strokeStyle='rgba(255,45,111,.5)';c.lineWidth=1.5;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(b.x+k*br/3,b.y-br*.9);c.lineTo(b.x+k*br/3,b.y+br*.9);c.stroke();c.beginPath();c.moveTo(b.x-br*.9,b.y+k*br/3);c.lineTo(b.x+br*.9,b.y+k*br/3);c.stroke();}}
     // projection axis
-    if(S.proj){const p=P(S.R,th1);c.strokeStyle='rgba(22,32,74,.35)';c.setLineDash([4,4]);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,H-100);c.stroke();c.setLineDash([]);c.fillStyle='#16204a';c.beginPath();c.arc(p.x,H-100,6,0,7);c.fill();label(c,p.x,H-84,'x = '+fmt(S.R*Math.cos(th1),2)+' m','#16204a',11);}
+    if(S.proj){const p=P(S.R,th1);c.strokeStyle='rgba(22,32,74,.35)';c.setLineDash([4,4]);c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,H-100);c.stroke();c.setLineDash([]);c.fillStyle='#16204a';c.beginPath();c.arc(p.x,H-100,6,0,7);c.fill();label(c,p.x,H-84,'$x$ = '+fmt(S.R*Math.cos(th1),2)+' m','#16204a',11);}
     // trails
     const tr=(arr,col)=>{if(!S.trail||arr.length<2)return;c.strokeStyle=col;c.lineWidth=3;c.lineCap='round';c.beginPath();arr.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();};
     tr(tr1,'rgba(124,156,255,.55)');if(S.two)tr(tr2,'rgba(255,143,0,.5)');
     // body 2
     if(S.two){const p=P(S.R2,th2);c.strokeStyle='#5d6894';c.lineWidth=2;c.beginPath();c.moveTo(cx,cy);c.lineTo(p.x,p.y);c.stroke();puck(p.x,p.y,'#ff8f00',S.m);const u2=2*Math.PI*S.R2/S.T2;
-      if(S.uv){const a=th2+Math.sign(1)*S.dir*Math.PI/2;arrow(c,p.x,p.y,Math.cos(a)*u2*14,-Math.sin(a)*u2*14,'#00a86b','u₂');}
-      if(S.av){const ac=u2*u2/S.R2;const k=Math.min(70,ac*5);arrow(c,p.x,p.y,(cx-p.x)/Math.hypot(cx-p.x,cy-p.y)*k,(cy-p.y)/Math.hypot(cx-p.x,cy-p.y)*k,'#e53935','a₂');}}
+      if(S.uv){const a=th2+Math.sign(1)*S.dir*Math.PI/2;arrow(c,p.x,p.y,Math.cos(a)*u2*14,-Math.sin(a)*u2*14,'#00a86b','u_2');}
+      if(S.av){const ac=u2*u2/S.R2;const k=Math.min(70,ac*5);arrow(c,p.x,p.y,(cx-p.x)/Math.hypot(cx-p.x,cy-p.y)*k,(cy-p.y)/Math.hypot(cx-p.x,cy-p.y)*k,'#e53935','α_{κ2}');}}
     // body 1
     let bp;if(cut){bp={x:cx+cut.x*sc,y:cy-cut.y*sc};}else{bp=P(S.R,th1);c.strokeStyle='#16204a';c.lineWidth=2.5;c.beginPath();c.moveTo(cx,cy);c.lineTo(bp.x,bp.y);c.stroke();}
     c.fillStyle='#16204a';c.beginPath();c.arc(cx,cy,7,0,7);c.fill();c.fillStyle='#ffb547';c.beginPath();c.arc(cx,cy,3,0,7);c.fill();
@@ -50,7 +50,7 @@ reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'�
     puck(bp.x,bp.y,'#3d5cff',S.m);
     const u=2*Math.PI*S.R/S.T;
     if(S.uv){if(cut)arrow(c,bp.x,bp.y,cut.vx*14,-cut.vy*14,'#00a86b','u');else{const a=th1+S.dir*Math.PI/2;arrow(c,bp.x,bp.y,Math.cos(a)*u*14,-Math.sin(a)*u*14,'#00a86b','u');}}
-    if(!cut){const ac=u*u/S.R,d=Math.hypot(cx-bp.x,cy-bp.y)||1;if(S.av){const k=Math.min(S.R*sc*.9,ac*5);arrow(c,bp.x,bp.y,(cx-bp.x)/d*k,(cy-bp.y)/d*k,'#e53935','a');}
+    if(!cut){const ac=u*u/S.R,d=Math.hypot(cx-bp.x,cy-bp.y)||1;if(S.av){const k=Math.min(S.R*sc*.9,ac*5);arrow(c,bp.x,bp.y,(cx-bp.x)/d*k,(cy-bp.y)/d*k,'#e53935','α_κ');}
       if(S.Fv){const k=Math.min(S.R*sc*.9,S.m*ac*3);arrow(c,bp.x+6,bp.y+6,(cx-bp.x)/d*k,(cy-bp.y)/d*k,'#7c3aed','F');}}
     if(!run&&!cut&&!api.isGame())handle(c,bp.x+(bp.x-cx)/(S.R*sc)*26,bp.y+(bp.y-cy)/(S.R*sc)*26,'ew');
     api.hud([['t',fmt(t,2)+' s'],['θ',fmt(((th1*180/Math.PI)%360+360)%360,0)+'°'],['u',fmt(cut?Math.hypot(cut.vx,cut.vy):u,2)+' m/s'],['N',revs+' περ.']]);}
@@ -103,7 +103,7 @@ reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'�
     overlay(){const c=ctx;[1,2,3].forEach(r=>{const q=st.toScreen(r,0,0);if(q.ok)label(c,q.x+14,q.y-6,r+' m','#16204a',11);});
      const p=w1(),u=2*Math.PI*S.R/S.T,ku=.18,lab=(x,y,z,t,col)=>{const q=st.toScreen(x,y,z);if(q.ok)label(c,q.x,q.y-12,t,col,13);};
      if(S.uv&&!cut){const a=th1+S.dir*Math.PI/2;lab(p.x+Math.cos(a)*u*ku,rb*1.2,p.z-Math.sin(a)*u*ku,'u','#00a86b');}
-     if(S.av&&!cut){const d=V(-p.x,0,-p.z).normalize().multiplyScalar(Math.min(S.R*.9,u*u/S.R*.08));lab(p.x+d.x,rb*1.2,p.z+d.z,'a','#e53935');}
+     if(S.av&&!cut){const d=V(-p.x,0,-p.z).normalize().multiplyScalar(Math.min(S.R*.9,u*u/S.R*.08));lab(p.x+d.x,rb*1.2,p.z+d.z,'α_κ','#e53935');}
      api.hud([['t',fmt(t,2)+' s'],['θ',fmt(((th1*180/Math.PI)%360+360)%360,0)+'°'],['u',fmt(cut?Math.hypot(cut.vx,cut.vy):u,2)+' m/s'],['N',revs+' περ.']]);},
     hit(p){if(cut||api.isGame())return null;const q=st.toScreen(...w1().setY(rb).toArray());return q.ok&&Math.hypot(p.x-q.x,p.y-q.y)<30?'b1':null;},
     down(k,p,d){if(V3.on)return V3.down(k,p,d);run=false;api.btn('play',UI.ico.play+' Συνέχεια');},

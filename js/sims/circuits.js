@@ -9,13 +9,13 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{topo:'0-1',kind:'bulb',ctl:'V',V:6,I:.2,R1:20,R2:30,R3:40,R4:50,flow:true,meters:true},
  panel:
-  UI.sec('Συνδεσμολογία',UI.seg('topo',[['0','1 λάμπα'],['0-1','R₁, R₂ σε σειρά'],['01','R₁ ∥ R₂ παράλληλα'],['0-1-2','3 σε σειρά'],['012','3 παράλληλα'],['01-2','(R₁ ∥ R₂) + R₃'],['0-12','R₁ + (R₂ ∥ R₃)'],['01-23','(R₁ ∥ R₂) + (R₃ ∥ R₄)'],['012-3','(R₁ ∥ R₂ ∥ R₃) + R₄']],'0-1','col'))+
-  UI.sec('Στοιχεία',UI.seg('kind',[['bulb','Λάμπες'],['res','Αντιστάτες']],'bulb')+'<div style="height:12px"></div>'+UI.range('R1','R₁',1,200,1,20,'Ω',0)+UI.range('R2','R₂',1,200,1,30,'Ω',0)+UI.range('R3','R₃',1,200,1,40,'Ω',0)+UI.range('R4','R₄',1,200,1,50,'Ω',0)+'<p class="note">Οι λάμπες αντέχουν έως 12 V. Πάνω από αυτό καίγονται.</p>')+
-  UI.sec('Πηγή',UI.seg('ctl',[['V','Ορίζω τάση V'],['I','Ορίζω ρεύμα I']],'V')+'<div style="height:12px"></div>'+UI.range('V','Τάση πηγής V',0,24,.1,6,'V',1)+UI.range('I','Ολικό ρεύμα I',0,1.5,.01,.2,'A',2))+
+  UI.sec('Συνδεσμολογία',UI.seg('topo',[['0','1 λάμπα'],['0-1','$R_1$, $R_2$ σε σειρά'],['01','$R_1$ ∥ $R_2$ παράλληλα'],['0-1-2','3 σε σειρά'],['012','3 παράλληλα'],['01-2','($R_1$ ∥ $R_2$) + $R_3$'],['0-12','$R_1$ + ($R_2$ ∥ $R_3$)'],['01-23','($R_1$ ∥ $R_2$) + ($R_3$ ∥ $R_4$)'],['012-3','($R_1$ ∥ $R_2$ ∥ $R_3$) + $R_4$']],'0-1','col'))+
+  UI.sec('Στοιχεία',UI.seg('kind',[['bulb','Λάμπες'],['res','Αντιστάτες']],'bulb')+'<div style="height:12px"></div>'+UI.range('R1','$R_1$',1,200,1,20,'Ω',0)+UI.range('R2','$R_2$',1,200,1,30,'Ω',0)+UI.range('R3','$R_3$',1,200,1,40,'Ω',0)+UI.range('R4','$R_4$',1,200,1,50,'Ω',0)+'<p class="note">Οι λάμπες αντέχουν έως 12 V. Πάνω από αυτό καίγονται.</p>')+
+  UI.sec('Πηγή',UI.seg('ctl',[['V','Ορίζω τάση $V$'],['I','Ορίζω ρεύμα $I$']],'V')+'<div style="height:12px"></div>'+UI.range('V','Τάση πηγής $V$',0,24,.1,6,'V',1)+UI.range('I','Ολικό ρεύμα $I$',0,1.5,.01,.2,'A',2))+
   UI.sec('Εμφάνιση',UI.sw('flow','Ροή ρεύματος','#ffe14d',true)+UI.sw('meters','Ενδείξεις I, V σε κάθε στοιχείο','#36e2c4',true))+
   UI.sec('Κύκλωμα',UI.res([['Req','Ολική αντίσταση'],['It','Ολικό ρεύμα'],['Vs','Τάση πηγής'],['P','Ολική ισχύς']]))+
   `<div class="sec"><h4>Ανάλυση στοιχείων</h4><div data-table class="note" style="margin:0"></div></div>`+
-  UI.theory('Νόμος του Ohm: <code>I = V / R</code><br>Σειρά: <code>R_ολ = R₁ + R₂ + …</code>, ίδιο ρεύμα, οι τάσεις προστίθενται.<br>Παράλληλα: <code>1/R_ολ = 1/R₁ + 1/R₂ + …</code>, ίδια τάση, τα ρεύματα προστίθενται.<br>Ισχύς: <code>P = V·I</code>'),
+  UI.theory('Νόμος του Ohm: $I = \\frac{V}{R}$<br>Σειρά: $R_{ολ} = R_1 + R_2 + \\ldots$: ίδιο ρεύμα, οι τάσεις προστίθενται.<br>Παράλληλα: $\\frac{1}{R_{ολ}} = \\frac{1}{R_1} + \\frac{1}{R_2} + \\ldots$: ίδια τάση, τα ρεύματα προστίθενται.<br>Ισχύς: $P = V \\cdot I$'),
  build(api){
   const {S,ctx}=api;const VMAX=12;
   let LOG=[];
@@ -29,8 +29,8 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
     sol={I,V,Rt:open&&!closed?Rt:Rt,el,open,G};LOG.push({topo:S.topo,R:[S.R1,S.R2,S.R3,S.R4],I,V,closed,open,kind:S.kind,ctl:S.ctl,el:el.map(e=>e?{I:e.I,V:e.V}:null)});if(LOG.length>200)LOG.shift();
     api.out('Req',isFinite(Rt)?fmt(Rt,1)+' Ω':'∞ (ανοιχτό)');api.out('It',fmt(I,3)+' A');api.out('Vs',fmt(V,1)+' V');api.out('P',fmt(V*I,2)+' W');
     api.$('[data-table]').innerHTML='<table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;color:#cdd5f5;font-size:13px">'+
-      '<tr style="color:#94a0c8"><td>Στοιχείο</td><td style="text-align:right">R</td><td style="text-align:right">V</td><td style="text-align:right">I</td></tr>'+
-      G.flat().sort().map(i=>`<tr><td>${S.kind==='bulb'?'Λ':'R'}${'₁₂₃₄'[i]}${burnt[i]?' (καμένη)':''}</td><td style="text-align:right">${Rv(i)} Ω</td><td style="text-align:right">${fmt(el[i].V,2)} V</td><td style="text-align:right">${fmt(el[i].I,3)} A</td></tr>`).join('')+'</table>';
+      '<tr style="color:#94a0c8"><td>Στοιχείο</td><td style="text-align:right">$R$</td><td style="text-align:right">$V$</td><td style="text-align:right">$I$</td></tr>'+
+      G.flat().sort().map(i=>`<tr><td>$${S.kind==='bulb'?'Λ':'R'}_${i+1}$${burnt[i]?' (καμένη)':''}</td><td style="text-align:right">${Rv(i)} Ω</td><td style="text-align:right">${fmt(el[i].V,2)} V</td><td style="text-align:right">${fmt(el[i].I,3)} A</td></tr>`).join('')+'</table>';
     if(S.kind==='bulb'&&closed){let pop=false;G.flat().forEach(i=>{if(!burnt[i]&&el[i].V>VMAX+1e-9){burnt[i]=1;pop=true;const L=layout&&layout.el[i];if(L){FX.sparks(L.x,L.y);FX.burst(L.x,L.y-10,{n:12,col:'rgba(120,120,130,',v:60,grav:-40,r:6,grow:1,life:1.2});}}});
       if(pop){SFX.play('zap');api.banner('Κάηκε η λάμπα!','Πάνω από 12 V. Πάτα «Νέες λάμπες».');if(api.isGame()&&target&&target.checking){target.checking=false;api.game.miss('Κάηκε!','Η τάση ήταν πολύ μεγάλη.',`Χρειαζόταν V = ${fmt(target.Vneed,1)} V`);}solve();}}}
   function doLayout(){const W=api.W,H=api.H,G=sol.G;const maxB=Math.max(...G.map(g=>g.length));const sp=clamp((H-250)/Math.max(1,maxB),70,125);
@@ -71,7 +71,7 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
       g.forEach(i=>{const e=Lo.el[i];wire([[X.l,e.y],[e.x-26,e.y]],phase[i],sol.el[i].I);wire([[e.x+26,e.y],[X.r,e.y]],phase[i],sol.el[i].I);
         c.save();if(scrub===i){c.shadowColor='#7c9cff';c.shadowBlur=16;}
         if(S.kind==='bulb'){wire([[e.x-26,e.y],[e.x-9,e.y],[e.x-9,e.y+6]],phase[i],0);wire([[e.x+26,e.y],[e.x+9,e.y],[e.x+9,e.y+6]],phase[i],0);bulb(e.x,e.y+10,i);}else resistor(e.x,e.y,i);c.restore();
-        const nm=(S.kind==='bulb'?'Λ':'R')+'₁₂₃₄'[i];pill(ctx,e.x,e.y+(S.kind==='bulb'?36:24),`${nm} · ${Rv(i)} Ω`,scrub===i?'#7c9cff':'#fff','#16204a',11);
+        const nm='$'+(S.kind==='bulb'?'Λ':'R')+'_'+(i+1)+'$';pill(ctx,e.x,e.y+(S.kind==='bulb'?36:24),`${nm} · ${Rv(i)} Ω`,scrub===i?'#7c9cff':'#fff','#16204a',11);
         if(S.meters){const t1=`${fmt(sol.el[i].I,3)} A · ${fmt(sol.el[i].V,2)} V`;pill(ctx,e.x,e.y-(S.kind==='bulb'?52:24),t1,burnt[i]?'#6b6f80':'#16204a',burnt[i]?'#fff':'#ffe14d',11);}});});
     // battery & switch
     battery(Lo.bat.x,Lo.bat.y);
@@ -81,7 +81,7 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
     // ammeter
     const ax=(Lo.xL+gx[0].l)/2,ay=Lo.rail;c.fillStyle='#fff';c.strokeStyle='#16204a';c.lineWidth=2.5;c.beginPath();c.arc(ax,ay,17,0,7);c.fill();c.stroke();c.fillStyle='#16204a';c.font='900 14px Inter,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('A',ax,ay+1);
     pill(c,ax,ay-30,fmt(I,3)+' A','#16204a','#fff',11);
-    api.hud([['V',fmt(sol.V,1)+' V'],['I',fmt(I,3)+' A'],['R_ολ',isFinite(sol.Rt)?fmt(sol.Rt,1)+' Ω':'∞']]);}
+    api.hud([['V',fmt(sol.V,1)+' V'],['I',fmt(I,3)+' A'],['R_{ολ}',isFinite(sol.Rt)?fmt(sol.Rt,1)+' Ω':'∞']]);}
   function rangesVis(){const used=new Set(groups().flat());[0,1,2,3].forEach(i=>{const el=api.$(`[data-k="R${i+1}"]`).closest('.ctl');el.style.display=used.has(i)?'':'none';});
     api.$('[data-k="V"]').closest('.ctl').style.display=S.ctl==='V'?'':'none';api.$('[data-k="I"]').closest('.ctl').style.display=S.ctl==='I'?'':'none';}
   function newRound(){const opts=api.G.level<3?['0-1','01','0']:['01-2','0-12','0-1-2','012','01-23'];
@@ -91,8 +91,8 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
       api.set('V',Vneed);solve();const ok=Vneed>2&&Vneed<=24&&Math.max(...groups().flat().map(i=>sol.el[i].V))<=VMAX*.95;
       if(ok){target={who,I:Itarget,Vneed,checking:false};break;}}
     api.set('V',Math.max(0,Math.round((target.Vneed*(Math.random()<.5?.4:.7))*10)/10));api.set('kind','bulb');rangesVis();solve();
-    api.game.goal(`Ρύθμισε την <b>τάση της πηγής</b> ώστε η λάμπα <b>Λ${'₁₂₃₄'[target.who]}</b> να διαρρέεται από ρεύμα <b>${fmt(target.I,2)} A</b> (±3%). Πάτα <b>Έλεγχος</b>. Πρόσεχε μην καεί καμία λάμπα!`,
-      `Βρες πρώτα την ολική αντίσταση R_ολ.<br>Για ένα στοιχείο σε σειρά: V = I·R_ολ.<br>Για παράλληλο κλάδο: βρες πρώτα την τάση του κλάδου V = I·R, μετά το ολικό ρεύμα.`);}
+    api.game.goal(`Ρύθμισε την <b>τάση της πηγής</b> ώστε η λάμπα <b>$Λ_${target.who+1}$</b> να διαρρέεται από ρεύμα <b>${fmt(target.I,2)} A</b> (±3%). Πάτα <b>Έλεγχος</b>. Πρόσεχε μην καεί καμία λάμπα!`,
+      `Βρες πρώτα την ολική αντίσταση $R_{ολ}$.<br>Στοιχείο σε σειρά: $V = I \\cdot R_{ολ}$.<br>Παράλληλος κλάδος: βρες την τάση του κλάδου $V = I \\cdot R$ και μετά το ολικό ρεύμα.`);}
   solve();rangesVis();
   return{
    probe:()=>({log:LOG.slice()}),probeReset(){LOG=[];},

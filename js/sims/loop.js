@@ -8,17 +8,17 @@ reg({id:'loop',cls:'b',title:'Κατακόρυφη Ανακύκλωση',sub:'Ε
  overlay:K3.tool([['front','Μπροστά'],['34','3/4'],['follow','Δίπλα στη σφαίρα']]),
  state:{R:1.5,u0:9,m:1,uv:true,wv:true,Tv:true,trail:true,bars:true,plot:'T',slow:false},
  panel:
-  UI.sec('Ρυθμίσεις',UI.range('u0','Ταχύτητα στο κάτω σημείο u₀',0,16,.1,9,'m/s',1)+UI.range('R','Μήκος νήματος R',.5,3,.1,1.5,'m',1)+UI.range('m','Μάζα m',.2,5,.1,1,'kg',1)+'<p class="note" data-min></p>')+
-  UI.sec('Εμφάνιση',UI.sw('uv','Ταχύτητα u','#00a86b',true)+UI.sw('wv','Βάρος w','#e53935',true)+UI.sw('Tv','Τάση νήματος T','#7c3aed',true)+UI.sw('trail','Ίχνος','#7c9cff',true)+UI.sw('bars','Ενέργειες','#ffb547',true))+
-  UI.sec('Μεγέθη',UI.res([['ut','u στην κορυφή'],['Tt','T στην κορυφή'],['Tb','T στο κάτω σημείο'],['st','Κατάσταση']]))+
-  UI.plot('plot','Διάγραμμα',[['T','T(t)'],['u','u(t)']],'T')+
-  UI.theory('Διατήρηση ενέργειας: <code>u² = u₀² − 2gR(1 − συνφ)</code><br>Τάση νήματος: <code>T = m·u²/R + mg·συνφ</code> (φ από το κάτω σημείο)<br>Στην κορυφή: <code>T + mg = m·u²/R</code><br>Ελάχιστη ταχύτητα κορυφής <code>√(gR)</code>, κάτω <code>√(5gR)</code>.'),
+  UI.sec('Ρυθμίσεις',UI.range('u0','Ταχύτητα στο κάτω σημείο $u_0$',0,16,.1,9,'m/s',1)+UI.range('R','Μήκος νήματος $R$',.5,3,.1,1.5,'m',1)+UI.range('m','Μάζα $m$',.2,5,.1,1,'kg',1)+'<p class="note" data-min></p>')+
+  UI.sec('Εμφάνιση',UI.sw('uv','Ταχύτητα $u$','#00a86b',true)+UI.sw('wv','Βάρος $w$','#e53935',true)+UI.sw('Tv','Τάση νήματος $T$','#7c3aed',true)+UI.sw('trail','Ίχνος','#7c9cff',true)+UI.sw('bars','Ενέργειες','#ffb547',true))+
+  UI.sec('Μεγέθη',UI.res([['ut','$u$ στην κορυφή'],['Tt','$T$ στην κορυφή'],['Tb','$T$ στο κάτω σημείο'],['st','Κατάσταση']]))+
+  UI.plot('plot','Διάγραμμα',[['T','$T(t)$'],['u','$u(t)$']],'T')+
+  UI.theory('Διατήρηση ενέργειας: $u^2 = u_0^2 - 2gR(1 - συνφ)$<br>Τάση νήματος: $T = m\\frac{u^2}{R} + mg\\,συνφ$ ($φ$ από το κάτω σημείο)<br>Στην κορυφή: $T + mg = m\\frac{u^2}{R}$<br>Ελάχιστη ταχύτητα: στην κορυφή $\\sqrt{gR}$, στο κάτω σημείο $\\sqrt{5gR}$.'),
  build(api){
   const {S,ctx}=api;const g=9.81;
   let st,hist,trail,run,t,testing,status;
   function reset(){st={mode:'rope',phi:0,w:S.u0/S.R,x:0,y:-S.R,vx:S.u0,vy:0,loops:0,maxPhi:0,slackAt:null};hist=[];trail=[];run=false;t=0;testing=false;status='';api.btn('play',UI.ico.play+' Έναρξη');api.btn('cut',UI.ico.scissors+' Κόψε');info();}
   const tension=(phi,w)=>S.m*(S.R*w*w+g*Math.cos(phi));
-  function info(){const umin=Math.sqrt(5*g*S.R);api.$('[data-min]').textContent=`Για ανακύκλωση: u₀ ≥ √(5gR) = ${fmt(umin,2)} m/s`;
+  function info(){const umin=Math.sqrt(5*g*S.R);api.$('[data-min]').textContent=`Για ανακύκλωση: $u_0 \\ge \\sqrt{5gR}$ = ${fmt(umin,2)} m/s`;
     const ut2=S.u0*S.u0-4*g*S.R;api.out('ut',ut2>=0?fmt(Math.sqrt(ut2),2)+' m/s':'δεν φτάνει');api.out('Tt',ut2>=0?fmt(S.m*(ut2/S.R-g),1)+' N':'–');api.out('Tb',fmt(S.m*(S.u0*S.u0/S.R+g),1)+' N');api.out('st',status||'–');}
   function setStatus(s){status=s;api.out('st',s);}
   function stepRope(h){// RK4 on phi'' = -(g/R) sin phi
@@ -35,9 +35,9 @@ reg({id:'loop',cls:'b',title:'Κατακόρυφη Ανακύκλωση',sub:'Ε
   let LOG=[];
   function onLoop(){LOG.push({ev:'loop',u0:S.u0,R:S.R});if(!testing){setStatus('Ανακύκλωση! ('+st.loops+')');SFX.play('pop');}else gameResult(true);}
   function gameResult(ok){testing=false;const umin=Math.sqrt(5*g*S.R);const p=pos();
-    if(!ok)api.game.miss('Χαλάρωσε το νήμα!','Χρειάζεται μεγαλύτερη ταχύτητα κάτω.',`Ελάχιστη: √(5gR) = ${fmt(umin,2)} m/s`);
-    else if(S.u0<=umin*1.05+1e-9)api.game.win(X(p.x),Y(p.y),`u₀ = ${fmt(S.u0,1)} m/s ≈ √(5gR) = ${fmt(umin,2)}`);
-    else api.game.miss('Ανακύκλωση, αλλά…',`Θέλουμε την ελάχιστη ταχύτητα (±5%). Μείωσέ την.`,`Ελάχιστη: √(5gR) = ${fmt(umin,2)} m/s`);
+    if(!ok)api.game.miss('Χαλάρωσε το νήμα!','Χρειάζεται μεγαλύτερη ταχύτητα κάτω.',`Ελάχιστη: $\\sqrt{5gR}$ = ${fmt(umin,2)} m/s`);
+    else if(S.u0<=umin*1.05+1e-9)api.game.win(X(p.x),Y(p.y),`$u_0$ = ${fmt(S.u0,1)} m/s ≈ √(5gR) = ${fmt(umin,2)}`);
+    else api.game.miss('Ανακύκλωση, αλλά…',`Θέλουμε την ελάχιστη ταχύτητα (±5%). Μείωσέ την.`,`Ελάχιστη: $\\sqrt{5gR}$ = ${fmt(umin,2)} m/s`);
     setTimeout(()=>{if(api.isGame()&&!api.G.busy)reset();},1700);}
   const pos=()=>st.mode==='rope'?{x:S.R*Math.sin(st.phi),y:-S.R*Math.cos(st.phi)}:{x:st.x,y:st.y};
   const vel=()=>st.mode==='rope'?{x:S.R*st.w*Math.cos(st.phi),y:S.R*st.w*Math.sin(st.phi)}:st.mode==='ground'?{x:0,y:0}:{x:st.vx,y:st.vy};
@@ -66,8 +66,8 @@ reg({id:'loop',cls:'b',title:'Κατακόρυφη Ανακύκλωση',sub:'Ε
   function graph(){const k=S.plot==='T'?1:2;const pts=hist.map(h=>[h[0],h[k]]);let hi=1;pts.forEach(p=>hi=Math.max(hi,p[1]));
     api.plot('plot',{xmax:Math.max(3,t),ymin:k===1?Math.min(0,...pts.map(p=>p[1])):0,ymax:hi*1.1,xl:'t (s)',yl:k===1?'T (N)':'u (m/s)',series:[{pts,col:k===1?'#a78bfa':'#36e2c4',dot:1}]});}
   function newRound(){api.set('R',[.8,1,1.2,1.5,2,2.5][Math.random()*6|0]);api.set('m',[.5,1,2][Math.random()*3|0]);api.set('u0',Math.round((3+Math.random()*4)*10)/10);reset();
-    api.game.goal(`Νήμα <b>R = ${fmt(S.R,1)} m</b>. Βρες την <b>ελάχιστη</b> ταχύτητα u₀ στο κάτω σημείο ώστε η σφαίρα να κάνει ανακύκλωση (ανοχή +5%). Πάτα <b>Έναρξη</b>.`,
-      'Στην κορυφή, με T = 0: mg = m·u²/R → u_κ = √(gR).<br>Διατήρηση ενέργειας κάτω → κορυφή: ½u₀² = ½u_κ² + g·2R<br>→ u₀ = √(5gR)');}
+    api.game.goal(`Νήμα <b>R = ${fmt(S.R,1)} m</b>. Βρες την <b>ελάχιστη</b> ταχύτητα $u_0$ στο κάτω σημείο ώστε η σφαίρα να κάνει ανακύκλωση (ανοχή +5%). Πάτα <b>Έναρξη</b>.`,
+      'Στην κορυφή, με $T = 0$: $mg = m\\frac{u_κ^2}{R} \\Rightarrow u_κ = \\sqrt{gR}$<br>Διατήρηση ενέργειας κάτω → κορυφή: $\\frac{1}{2}u_0^2 = \\frac{1}{2}u_κ^2 + g \\cdot 2R$<br>$\\Rightarrow u_0 = \\sqrt{5gR}$');}
   reset();
   /* =================== 3D =================== */
   const V3=K3.view(api,{presets:{front:{theta:0,phi:.08},'34':{theta:-.6,phi:.28},follow:{}},build:sg=>{

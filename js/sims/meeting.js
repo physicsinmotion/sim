@@ -10,12 +10,12 @@ reg({id:'meeting',cls:'a',title:'Συνάντηση Δύο Σωμάτων',sub:'
  state:{preset:0,L:200,xA:20,uA:15,aA:1,xB:140,uB:-10,aB:0,vec:true,acc:false,pred:false,trail:true,plot:'xt',slow:false},
  panel:
   UI.sec('Σενάρια',UI.seg('preset',[[0,'Ελεύθερο'],[1,'Κλασική συνάντηση'],[2,'Καταδίωξη'],[3,'Φρενάρισμα']],0,'col'))+
-  UI.sec('<span style="color:#5b8cff">●</span> Όχημα Α',UI.range('xA','Αρχική θέση x₀',0,200,1,20,'m',0)+UI.range('uA','Ταχύτητα u₀',-25,25,.5,15,'m/s',1)+UI.range('aA','Επιτάχυνση a',-3,3,.1,1,'m/s²',1))+
-  UI.sec('<span style="color:#ff8f00">●</span> Όχημα Β',UI.range('xB','Αρχική θέση x₀',0,200,1,140,'m',0)+UI.range('uB','Ταχύτητα u₀',-25,25,.5,-10,'m/s',1)+UI.range('aB','Επιτάχυνση a',-3,3,.1,0,'m/s²',1))+
+  UI.sec('<span style="color:#5b8cff">●</span> Όχημα Α',UI.range('xA','Αρχική θέση $x_0$',0,200,1,20,'m',0)+UI.range('uA','Ταχύτητα $u_0$',-25,25,.5,15,'m/s',1)+UI.range('aA','Επιτάχυνση $α$',-3,3,.1,1,'m/s²',1))+
+  UI.sec('<span style="color:#ff8f00">●</span> Όχημα Β',UI.range('xB','Αρχική θέση $x_0$',0,200,1,140,'m',0)+UI.range('uB','Ταχύτητα $u_0$',-25,25,.5,-10,'m/s',1)+UI.range('aB','Επιτάχυνση $α$',-3,3,.1,0,'m/s²',1))+
   UI.sec('Δρόμος',UI.segRow('L','Μήκος δρόμου',[[100,'100 m'],[200,'200 m'],[500,'500 m']],200)+UI.sw('vec','Διανύσματα ταχύτητας','#00a86b',true)+UI.sw('acc','Διανύσματα επιτάχυνσης','#ff2d6f',false)+UI.sw('trail','Ίχνη ανά 1 s','#94a0c8',true)+UI.sw('pred','Δείξε πού θα συναντηθούν','#ffb547',false))+
-  UI.sec('Συνάντηση',UI.res([['tm','Χρόνος'],['xm','Θέση'],['uAm','u Α τότε'],['uBm','u Β τότε']]))+
-  UI.plot('plot','Διάγραμμα',[['xt','x – t'],['ut','u – t']],'xt')+
-  UI.theory('ΕΟΚ: <code>x = x₀ + u·t</code><br>ΕΟΜΚ: <code>x = x₀ + u₀t + ½at²</code>, <code>u = u₀ + at</code><br>Συνάντηση όταν <code>x_Α(t) = x_Β(t)</code>.<br>Όταν φρενάρει, το όχημα σταματά τη στιγμή <code>t = −u₀/a</code> και μένει ακίνητο.'),
+  UI.sec('Συνάντηση',UI.res([['tm','Χρόνος'],['xm','Θέση'],['uAm','$u_Α$ τότε'],['uBm','$u_Β$ τότε']]))+
+  UI.plot('plot','Διάγραμμα',[['xt','$x$ – $t$'],['ut','$u$ – $t$']],'xt')+
+  UI.theory('ΕΟΚ: $x = x_0 + u \\cdot t$<br>ΕΟΜΚ: $x = x_0 + u_0 t + \\frac{1}{2} α t^2$, $u = u_0 + α t$<br>Συνάντηση όταν $x_Α(t) = x_Β(t)$.<br>Όταν φρενάρει, το όχημα σταματά τη στιγμή $t = -u_0/α$ και μένει ακίνητο.'),
  build(api){
   const {S,ctx}=api;
   const PRE=[null,{L:200,xA:20,uA:15,aA:0,xB:140,uB:-10,aB:0},{L:500,xA:0,uA:0,aA:2,xB:60,uB:15,aB:0},{L:200,xA:10,uA:12,aA:0,xB:160,uB:-16,aB:1.2}];
@@ -70,10 +70,10 @@ reg({id:'meeting',cls:'a',title:'Συνάντηση Δύο Σωμάτων',sub:'
     label(c,X(xa),yA-44,'Α','#2d55d9',13);label(c,X(xb),yB-44,'Β','#d96a00',13);
     const vs=3;
     if(S.vec){arrow(c,X(xa),yA-22,ua*vs,0,'#00a86b','u');arrow(c,X(xb),yB-22,ub*vs,0,'#00a86b','u');}
-    if(S.acc){if(Math.abs(ua)>0||!S.aA)arrow(c,X(xa),yA-8,S.aA*14,0,'#ff2d6f','a',{w:2.4});if(Math.abs(ub)>0||!S.aB)arrow(c,X(xb),yB-8,S.aB*14,0,'#ff2d6f','a',{w:2.4});}
+    if(S.acc){if(Math.abs(ua)>0||!S.aA)arrow(c,X(xa),yA-8,S.aA*14,0,'#ff2d6f','α',{w:2.4});if(Math.abs(ub)>0||!S.aB)arrow(c,X(xb),yB-8,S.aB*14,0,'#ff2d6f','α',{w:2.4});}
     if(t===0&&!api.isGame()){handle(c,X(xa)+S.uA*vs,yA-22,'ew');handle(c,X(xb)+S.uB*vs,yB-22,'ew');}
     const gr=Math.min(56,H-80-(roadY+120));if(gr>26){const gyy=roadY+112+gr;gauge(c,W/2-gr*1.5,gyy,gr,ua,'Α','#5b8cff');gauge(c,W/2+gr*1.5,gyy,gr,ub,'Β','#ff8f00');}
-    api.hud([['t',fmt(t,2)+' s'],['x Α',fmt(xa)+' m'],['x Β',fmt(xb)+' m'],['Δx',fmt(Math.abs(xb-xa))+' m']]);
+    api.hud([['t',fmt(t,2)+' s'],['x_Α',fmt(xa)+' m'],['x_Β',fmt(xb)+' m'],['Δx',fmt(Math.abs(xb-xa))+' m']]);
   }
   function graph(){const te=tEnd(),n=120,pa=[],pb=[],fa=[],fb=[];const idx=S.plot==='xt'?0:1;
     let lo=Infinity,hi=-Infinity;for(let i=0;i<=n;i++){const tt=te*i/n,a=A(tt)[idx],b=B(tt)[idx];fa.push([tt,a]);fb.push([tt,b]);lo=Math.min(lo,a,b);hi=Math.max(hi,a,b);if(tt<=t){pa.push([tt,a]);pb.push([tt,b]);}}
@@ -89,9 +89,9 @@ reg({id:'meeting',cls:'a',title:'Συνάντηση Δύο Σωμάτων',sub:'
       for(const kk in p)api.set(kk,p[kk]);solve();if(met&&met.x>15&&met.x<185&&met.t>2&&met.t<30)break;}
     flag=100;reset();}
   function newRound(){api.set('preset',0);randomRound();const lvlTol=Math.max(4,10-api.G.level);api.G.tol=lvlTol;
-    const desc=(n,x,u,a)=>`${n}: x₀ = ${x} m, u₀ = ${fmt(u)} m/s${a?`, a = ${fmt(a)} m/s²`:''}`;
+    const desc=(n,x,u,a)=>`${n}: $x_0$ = ${x} m, $u_0$ = ${fmt(u)} m/s${a?`, $α$ = ${fmt(a)} m/s²`:''}`;
     api.game.goal(`Σύρε την κίτρινη σημαία εκεί που πιστεύεις ότι θα συναντηθούν και πάτα <b>Έλεγχος</b>. Ανοχή ±${lvlTol} m.<br><small>${desc('Α',S.xA,S.uA,S.aA)}<br>${desc('Β',S.xB,S.uB,S.aB)}</small>`,
-      `Γράψε x_Α(t) και x_Β(t), βάλε τις ίσες και λύσε ως προς t. Μετά βάλε το t σε μία από τις δύο.`);}
+      `Γράψε $x_Α(t)$ και $x_Β(t)$, βάλε τις ίσες και λύσε ως προς $t$. Μετά βάλε το $t$ σε μία από τις δύο.`);}
   let LOG=[];
   solve();reset();
   return{

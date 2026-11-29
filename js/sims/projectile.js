@@ -9,11 +9,11 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
  state:{h:20,u0:10,g:9.81,ball:0,slow:false,paused:false,vec:true,gv:false,dots:true,tape:false,ghost:false,plot:'yx'},
  panel:
   UI.sec('Βλήμα','<div class="pick" data-pick></div><p class="note" data-mass></p>')+
-  UI.sec('Ρυθμίσεις',UI.range('u0','Αρχική ταχύτητα u₀',2,25,.5,10,'m/s',1)+UI.range('h','Ύψος h',2,45,1,20,'m',0)+UI.segRow('g','Πλανήτης',[[9.81,'Γη'],[3.71,'Άρης'],[1.62,'Σελήνη']],9.81,'9,81 m/s²'))+
-  UI.sec('Εργαλεία',UI.sw('vec','Διανύσματα ταχύτητας','#00a86b',true)+UI.sw('gv','Διάνυσμα g','#ff8f00',false)+UI.sw('dots','Σημεία κάθε 0,2 s','#ff2d6f',true)+UI.sw('tape','Μετροταινία','#ffe14d',false)+UI.sw('ghost','Πρόβλεψη τροχιάς','#94a0c8',false)+'<p class="note">Πάτα ένα σημείο της τροχιάς για να δεις t, x, y και u.</p>')+
+  UI.sec('Ρυθμίσεις',UI.range('u0','Αρχική ταχύτητα $u_0$',2,25,.5,10,'m/s',1)+UI.range('h','Ύψος $h$',2,45,1,20,'m',0)+UI.segRow('g','Πλανήτης',[[9.81,'Γη'],[3.71,'Άρης'],[1.62,'Σελήνη']],9.81,'9,81 m/s²'))+
+  UI.sec('Εργαλεία',UI.sw('vec','Διανύσματα ταχύτητας','#00a86b',true)+UI.sw('gv','Διάνυσμα $g$','#ff8f00',false)+UI.sw('dots','Σημεία κάθε 0,2 s','#ff2d6f',true)+UI.sw('tape','Μετροταινία','#ffe14d',false)+UI.sw('ghost','Πρόβλεψη τροχιάς','#94a0c8',false)+'<p class="note">Πάτα ένα σημείο της τροχιάς για να δεις t, x, y και u.</p>')+
   UI.sec('Τελευταία βολή',UI.res([['T','Χρόνος πτώσης'],['R','Βεληνεκές'],['U','Τελική ταχύτητα'],['A','Γωνία πρόσκρουσης']]))+
-  UI.plot('plot','Διάγραμμα',[['yx','y(x)'],['uy','uᵧ(t)'],['ux','uₓ(t)']],'yx')+
-  UI.theory('Οριζόντια: ευθύγραμμη ομαλή, <code>x = u₀·t</code><br>Κατακόρυφα: ελεύθερη πτώση, <code>y = ½·g·t²</code><br>Χρόνος πτώσης: <code>t = √(2h/g)</code>, δεν εξαρτάται από το u₀ ούτε από τη μάζα.<br>Βεληνεκές: <code>x = u₀·√(2h/g)</code>'),
+  UI.plot('plot','Διάγραμμα',[['yx','$y(x)$'],['uy','$u_y(t)$'],['ux','$u_x(t)$']],'yx')+
+  UI.theory('Οριζόντια: ευθύγραμμη ομαλή, $x = u_0 \\cdot t$<br>Κατακόρυφα: ελεύθερη πτώση, $y = \\frac{1}{2} g t^2$<br>Χρόνος πτώσης: $t = \\sqrt{\\frac{2h}{g}}$, δεν εξαρτάται από το $u_0$ ούτε από τη μάζα.<br>Βεληνεκές: $x = u_0 \\sqrt{\\frac{2h}{g}}$'),
  build(api){
   const {S,ctx}=api;
   const PLAN={'9.81':{name:'Γη',sky:['#3f8cff','#a8dcff'],grd:'#5cc64a',dirt:'#8b5a2b',rock:['#9a7552','#6e5038'],far:'#7fc6a4'},
@@ -35,7 +35,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
   const pk=api.$('[data-pick]');pk.innerHTML=BALLS.map((b,i)=>`<button data-i="${i}" class="${i?'':'on'}"><canvas></canvas>${b.name}</button>`).join('');
   pk.querySelectorAll('button').forEach(btn=>{const c=btn.querySelector('canvas'),r=devicePixelRatio||1;c.width=30*r;c.height=30*r;const x=c.getContext('2d');x.scale(r,r);BALLS[+btn.dataset.i].draw(x,15,15,10);
    btn.onclick=()=>{S.ball=+btn.dataset.i;pk.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===btn));massNote();SFX.play('click');};});
-  const massNote=()=>api.$('[data-mass]').textContent=`Μάζα: ${BALLS[S.ball].m}. Ρίξε με το ίδιο u₀: αλλάζει η τροχιά;`;massNote();
+  const massNote=()=>api.$('[data-mass]').textContent=`Μάζα: ${BALLS[S.ball].m}. Ρίξε με το ίδιο $u_0$: αλλάζει η τροχιά;`;massNote();
 
   function fire(){const T=tf(S.h,S.g);shots.push({h:S.h,u0:S.u0,g:S.g,t:0,tf:T,R:S.u0*T,col:COLS[colI++%5],ball:S.ball,landed:false});if(shots.length>6)shots.shift();
     recoil=1;SFX.play('boom');S.paused=false;api.btn('pause',null,false);FX.puff(X(0)+6,Y(S.h)-14,1);api.coachOff();}
@@ -44,7 +44,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
     FX.burst(X(s.R),gy-2,{n:B.melon?34:18,v:B.melon?220:130,col:B.melon?['rgba(235,40,60,','rgba(235,40,60,','rgba(40,150,60,']:'rgba(150,110,70,',r:B.melon?4:3});
     SFX.play('thud');results();const d=s.R-target.x;
     if(api.isGame()){if(Math.abs(d)<=tol)api.game.win(X(target.x),gy-4,`+${api.G.tries} αστέρια`);
-      else api.game.miss(d<0?'Πιο δυνατά!':'Πιο σιγά!',`Έπεσε ${fmt(Math.abs(d))} m ${d<0?'πιο κοντά':'πιο μακριά'}`,`Χρειαζόταν u₀ ≈ ${fmt(target.x/tf(s.h,s.g))} m/s`);}
+      else api.game.miss(d<0?'Πιο δυνατά!':'Πιο σιγά!',`Έπεσε ${fmt(Math.abs(d))} m ${d<0?'πιο κοντά':'πιο μακριά'}`,`Χρειαζόταν $u_0$ ≈ ${fmt(target.x/tf(s.h,s.g))} m/s`);}
     else if(Math.abs(d)<=1){api.banner('Στο στόχο!',`x = ${fmt(s.R)} m`);FX.confetti(X(target.x),gy-4);SFX.play('win');}}
   function results(){const s=last();if(!s||!s.landed){if(!s)['T','R','U','A'].forEach(k=>api.out(k,'–'));return;}const uy=s.g*s.tf;
     api.out('T',fmt(s.tf,2)+' s');api.out('R',fmt(s.R)+' m');api.out('U',fmt(Math.hypot(s.u0,uy))+' m/s');api.out('A',fmt(Math.atan2(uy,s.u0)*180/Math.PI)+'°');}
@@ -73,7 +73,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
     recoil=Math.max(0,recoil-dt*4);const cx0=X(0)-24,cy0=ct-14,rc=recoil*8+(aim?Math.min(18,(S.u0-2)*.8):0);
     c.save();c.translate(cx0-rc,cy0);c.fillStyle='#2b2f45';c.beginPath();c.roundRect(-8,-8,40,16,7);c.fill();c.fillStyle='#454b6b';c.fillRect(28,-9,6,18);c.fillStyle='#ffb547';c.fillRect(4,-8,4,16);c.restore();
     c.fillStyle='#6b3f1d';c.beginPath();c.arc(cx0,cy0+6,11,0,7);c.fill();c.strokeStyle='#3a2010';c.lineWidth=3;c.stroke();c.fillStyle='#3a2010';c.beginPath();c.arc(cx0,cy0+6,3,0,7);c.fill();
-    if(aim)pill(c,cx0,cy0-30,'u₀ = '+fmt(S.u0)+' m/s','#ff3d2e','#fff');
+    if(aim)pill(c,cx0,cy0-30,'$u_0$ = '+fmt(S.u0)+' m/s','#ff3d2e','#fff');
     shots.forEach(s=>{if(s.landed)return;const[x,y]=posAt(s,s.t),k=1-clamp(y/(S.h+6),0,1)*.6;c.fillStyle=`rgba(0,0,0,${.28*k})`;c.beginPath();c.ellipse(X(x),gy+3,14*k+4,4*k+1.5,0,0,7);c.fill();});
     shots.forEach((s,i)=>{const isL=i===shots.length-1;c.globalAlpha=isL?1:.55;c.beginPath();const n=Math.max(1,Math.ceil(s.t/s.tf*60));
       for(let k=0;k<=n;k++){const[x,y]=posAt(s,Math.min(s.t,s.tf*k/60));k?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}
@@ -85,7 +85,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
         else B.draw(c,0,0,B.r);c.restore();}c.globalAlpha=1;});
     const s=last();
     if(s){const[x,y]=posAt(s,s.t),bx=X(x),by=Y(y),uy=s.g*s.t,vs=clamp(sc*.5,2.8,7);
-      if(S.vec&&!s.landed){arrow(c,bx,by,s.u0*vs,0,'#2563eb','uₓ');if(uy>.3)arrow(c,bx,by,0,uy*vs,'#2563eb','uᵧ');arrow(c,bx,by,s.u0*vs,uy*vs,'#00a86b','u');}
+      if(S.vec&&!s.landed){arrow(c,bx,by,s.u0*vs,0,'#2563eb','$u_x$');if(uy>.3)arrow(c,bx,by,0,uy*vs,'#2563eb','$u_y$');arrow(c,bx,by,s.u0*vs,uy*vs,'#00a86b','u');}
       if(S.gv&&!s.landed)arrow(c,bx-22,by,0,42,'#ff8f00','g');
       api.hud([['t',fmt(s.t,2)+' s'],['x',fmt(x)+' m'],['y',fmt(y)+' m'],['u',fmt(Math.hypot(s.u0,uy))+' m/s']]);}
     else api.hud([['t','0,00 s'],['x','0,0 m'],['y',fmt(S.h)+' m'],['u',fmt(S.u0)+' m/s']]);
@@ -95,13 +95,13 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
   }
   function graph(){const s=last();if(!s){api.plot('plot',{empty:'Ρίξε μια βολή για να δεις το διάγραμμα'});return;}
     let o,fx;if(S.plot==='yx'){o={xmax:Math.max(s.R,1),ymax:s.h,xl:'x (m)',yl:'y (m)'};fx=t=>posAt(s,t);}
-    else if(S.plot==='uy'){o={xmax:s.tf,ymax:s.g*s.tf,xl:'t (s)',yl:'uᵧ (m/s)'};fx=t=>[t,s.g*t];}
-    else{o={xmax:s.tf,ymax:Math.max(s.u0*1.4,1),xl:'t (s)',yl:'uₓ (m/s)'};fx=t=>[t,s.u0];}
+    else if(S.plot==='uy'){o={xmax:s.tf,ymax:s.g*s.tf,xl:'t (s)',yl:'$u_y$ (m/s)'};fx=t=>[t,s.g*t];}
+    else{o={xmax:s.tf,ymax:Math.max(s.u0*1.4,1),xl:'t (s)',yl:'$u_x$ (m/s)'};fx=t=>[t,s.u0];}
     const full=[],pts=[];for(let i=0;i<=60;i++){full.push(fx(s.tf*i/60));if(s.tf*i/60<=s.t)pts.push(fx(s.tf*i/60));}pts.push(fx(s.t));
     o.series=[{pts:full,col:'rgba(124,156,255,.25)',w:2},{pts,col:s.col,dot:1}];api.plot('plot',o);}
   function newRound(){const h=2+Math.floor(Math.random()*36),need=Math.round((4+Math.random()*18)*2)/2;shots=[];results();
     tol=Math.max(.5,1.3-.1*(api.G.level-1));api.set('h',h);target.x=Math.round(need*tf(h,S.g)*10)/10;
-    api.game.goal(`Πέτυχε τον στόχο στα <b>${fmt(target.x)} m</b> από ύψος <b>${h} m</b> (στη ${PLAN[S.g].name}). Άλλαξε μόνο το u₀.`,`t = √(2h/g) = ${fmt(tf(h,S.g),2)} s<br>u₀ = x / t = ;`);}
+    api.game.goal(`Πέτυχε τον στόχο στα <b>${fmt(target.x)} m</b> από ύψος <b>${h} m</b> (στη ${PLAN[S.g].name}). Άλλαξε μόνο το $u_0$.`,`$t = \\sqrt{2h/g}$ = ${fmt(tf(h,S.g),2)} s<br>$u_0 = x/t$ = ;`);}
   /* =================== 3D VIEW =================== */
   let V3=null,view='2d',cam='free';
   const bounds=()=>{let wx=Math.max(14,target.x+4,S.u0*tf(S.h,S.g)+3),wy=Math.max(12,S.h+4);shots.forEach(s=>{wx=Math.max(wx,s.R+3);wy=Math.max(wy,s.h+4);});return[wx,wy];};
@@ -186,11 +186,11 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
      for(let x=0;x<wx*1.6;x+=step){const p=P2(x,0,8.6);if(p.ok&&p.x>-20&&p.x<W+20)label(c,p.x,p.y+8,x+' m','#16204a',11);}
      const tp=P2(target.x,7.4,0);if(tp.ok)pill(c,tp.x,tp.y,fmt(target.x)+' m');
      if(!api.isGame()){const hp=P2(-7,S.h,9.2);if(hp.ok)handle(c,hp.x,hp.y+14,'ns',fmt(S.h,0)+' m');}
-     if(aim){const cp=P2(-2,S.h+4,0);pill(c,cp.x,cp.y,'u₀ = '+fmt(S.u0)+' m/s','#ff3d2e','#fff');}
+     if(aim){const cp=P2(-2,S.h+4,0);pill(c,cp.x,cp.y,'$u_0$ = '+fmt(S.u0)+' m/s','#ff3d2e','#fff');}
      const s=shots[shots.length-1];
      if(s&&!s.landed&&(S.vec||S.gv)){const[x,y]=posAt(s,s.t),uy=s.g*s.t,k=clamp(wx/55,.25,1.4),th=clamp(wx/45,.6,2.6),yy=y+rb;
        const lab=(px,py,t,col)=>{const p=P2(px,py,0);if(p.ok)label(c,p.x+10,p.y+10,t,col,13);};
-       if(S.vec){lab(x+s.u0*k,yy,'uₓ','#2563eb');if(uy>.3)lab(x,yy-uy*k,'uᵧ','#2563eb');lab(x+s.u0*k,yy-uy*k,'u','#00a86b');}if(S.gv)lab(x-rb*2.5,yy-3*th,'g','#ff8f00');}
+       if(S.vec){lab(x+s.u0*k,yy,'$u_x$','#2563eb');if(uy>.3)lab(x,yy-uy*k,'$u_y$','#2563eb');lab(x+s.u0*k,yy-uy*k,'u','#00a86b');}if(S.gv)lab(x-rb*2.5,yy-3*th,'g','#ff8f00');}
      if(S.tape){const a=P2(tape.a[0],tape.a[1]),b=P2(tape.b[0],tape.b[1]);c.lineCap='round';c.strokeStyle='#16204a';c.lineWidth=8;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.strokeStyle='#ffe14d';c.lineWidth=5;c.stroke();c.lineCap='butt';
        [a,b].forEach(q=>{c.fillStyle='#ffe14d';c.beginPath();c.arc(q.x,q.y,9,0,7);c.fill();c.strokeStyle='#16204a';c.lineWidth=2.5;c.stroke();});pill(c,(a.x+b.x)/2,(a.y+b.y)/2-18,fmt(Math.hypot(tape.b[0]-tape.a[0],tape.b[1]-tape.a[1]),2)+' m','#16204a','#ffe14d');}
      hudNow();}
@@ -205,7 +205,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
      if(k==='height')api.set('h',clamp(Math.round(d.h0+(d.y0-p.y)/d.ppm),2,45));
      const q=st.rayPlane(p.x,p.y,V(0,0,1),0);if(q){if(k==='target')target.x=Math.max(0,Math.round(q.x*10)/10);if(k==='ta')tape.a=[q.x,Math.max(0,q.y)];if(k==='tb')tape.b=[q.x,Math.max(0,q.y)];}}
    function tap(p){let best=null,bd=20;shots.forEach(s=>{for(let t=0;t<=s.t+1e-9;t+=.2){const[x,y]=posAt(s,t),q=P2(x,y+rb);const d=Math.hypot(q.x-p.x,q.y-p.y);if(q.ok&&d<bd){bd=d;best={s,t,x,y,q};}}});
-     if(best){const uy=best.s.g*best.t;api.tip(best.q.x,best.q.y,`t = ${fmt(best.t,2)} s · x = ${fmt(best.x)} m<br>y = ${fmt(best.y)} m · u = ${fmt(Math.hypot(best.s.u0,uy))} m/s`);}else api.tip();}
+     if(best){const uy=best.s.g*best.t;api.tip(best.q.x,best.q.y,`$t$ = ${fmt(best.t,2)} s · $x$ = ${fmt(best.x)} m<br>$y$ = ${fmt(best.y)} m · $u$ = ${fmt(Math.hypot(best.s.u0,uy))} m/s`);}else api.tip();}
    api.cv.addEventListener('wheel',e=>{if(view!=='3d')return;e.preventDefault();st.zoom=clamp(st.zoom*(e.deltaY>0?1.1:.9),.3,2.5);},{passive:false});
    return{st,sync,overlay,hit,down,drag,tap};}
   function camBtns(){api.$$('.tool3 [data-act^=cam-]').forEach(b=>b.classList.toggle('on',b.dataset.act==='cam-'+cam));}
@@ -233,6 +233,6 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
    up(k,p,d){if(k==='cannon'){aim=false;fire();}if(k==='orbit'&&!d.moved&&V3)V3.tap(p);},
    tap(p){if(view==='3d')return;let best=null,bd=18;shots.forEach(s=>{for(let t=0;t<=s.t+1e-9;t+=.2){const[x,y]=posAt(s,t),d=Math.hypot(X(x)-p.x,Y(y)-p.y);if(d<bd){bd=d;best={s,t,x,y};}}
        if(s.landed&&Math.hypot(X(s.R)-p.x,gy-p.y)<bd){bd=0;best={s,t:s.tf,x:s.R,y:0};}});
-     if(best){const uy=best.s.g*best.t;api.tip(X(best.x),Y(best.y),`t = ${fmt(best.t,2)} s · x = ${fmt(best.x)} m<br>y = ${fmt(best.y)} m · u = ${fmt(Math.hypot(best.s.u0,uy))} m/s`);}else api.tip();},
+     if(best){const uy=best.s.g*best.t;api.tip(X(best.x),Y(best.y),`$t$ = ${fmt(best.t,2)} s · $x$ = ${fmt(best.x)} m<br>$y$ = ${fmt(best.y)} m · $u$ = ${fmt(Math.hypot(best.s.u0,uy))} m/s`);}else api.tip();},
   };
  }});

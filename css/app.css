@@ -1,6 +1,6 @@
 :root{
-  --bg:#0b1020;--bg2:#111832;--card:#151d3b;--line:#26305a;--text:#eef2ff;--mute:#94a0c8;
-  --acc:#7c9cff;--acc2:#36e2c4;--warm:#ffb547;--pink:#ff6fa8;--r:18px;
+  --bg:#0e0a24;--bg2:#160f35;--card:#1b1442;--line:#2f2666;--text:#f3efff;--mute:#a9a0d0;
+  --acc:#9b8cff;--acc2:#36e2c4;--warm:#ffb547;--pink:#ff5fae;--r:18px;
 }
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html,body{height:100%}
@@ -11,29 +11,72 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--warm);outline-o
 .view.on{display:block}
 
 /* ---------- HOME ---------- */
-.home{max-width:1140px;margin:0 auto;padding:28px 20px 60px}
+.home{max-width:1180px;margin:0 auto;padding:18px 20px 56px}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{width:46px;height:46px;border-radius:12px;display:block;box-shadow:0 4px 14px rgba(219,39,119,.3)}
+.logo{width:46px;height:46px;border-radius:13px;display:block;box-shadow:0 6px 18px rgba(219,39,119,.32)}
 .brand h1{font-size:20px;letter-spacing:-.01em}
 .brand small{display:block;color:var(--mute);font-size:13px;font-weight:500}
-.hero{margin:34px 0 26px}
-.hero h2{font-size:clamp(30px,5vw,46px);line-height:1.06;letter-spacing:-.03em;max-width:640px;text-wrap:balance}
-.hero p{color:var(--mute);margin-top:12px;max-width:540px;line-height:1.5;font-size:16px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 22px}
+.install{display:none;padding:10px 16px;border-radius:12px;background:var(--warm);color:#1b1300;font-weight:800;font-size:14px;min-height:40px}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;margin:26px 0 20px}
+.kicker{display:inline-block;font-size:13px;font-weight:700;color:#ffc6e4;background:rgba(255,95,174,.12);border:1px solid rgba(255,95,174,.3);padding:5px 11px;border-radius:999px}
+.hero h2{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.03em;margin:14px 0 12px;text-wrap:balance}
+.hero h2 em{font-style:normal;background:linear-gradient(90deg,#b9a8ff,#ff5fae 55%,#ffb547);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);line-height:1.55;font-size:16.5px;max-width:520px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btnp{padding:13px 18px;border-radius:14px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777 70%,#f97316);box-shadow:0 8px 22px rgba(219,39,119,.35);min-height:48px}
+.btnp:hover{filter:brightness(1.08)}
+.btns{display:inline-flex;align-items:center;padding:13px 16px;border-radius:14px;font-weight:700;font-size:15px;color:var(--text);border:1px solid var(--line);text-decoration:none;min-height:48px}
+.prog{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.prog:empty{display:none}
+.prog div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13.5px;color:var(--mute)}
+.prog b{color:var(--text);font-size:16px;margin-right:4px;font-variant-numeric:tabular-nums}
+.hfig{position:relative;height:360px;border-radius:24px;overflow:hidden;background:radial-gradient(120% 90% at 70% 10%,#3a1580 0%,#1a0b40 55%,#120a2e 100%);border:1px solid var(--line);box-shadow:0 20px 50px rgba(10,0,40,.45)}
+.hfig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 30px}
+.how div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:2px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.how .hi{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center}
+.hi.h1{background:rgba(54,226,196,.14);color:#36e2c4}.hi.h2{background:rgba(155,140,255,.16);color:#b9a8ff}.hi.h3{background:rgba(255,181,71,.15);color:#ffb547}
+.how b{font-size:15.5px}.how span{color:var(--mute);font-size:13.5px;line-height:1.4}
+.sect{font-size:22px;letter-spacing:-.01em;margin:6px 0 12px;scroll-margin-top:16px}
+.grid+.sect{margin-top:34px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 .chip{padding:9px 15px;border-radius:999px;border:1px solid var(--line);color:var(--mute);font-size:14px;font-weight:600;min-height:40px}
 .chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;overflow:hidden;transition:transform .15s,border-color .15s}
-.card:hover{transform:translateY(-3px);border-color:#3a4785}
-.card .art{height:130px;border-radius:12px;margin-bottom:14px;display:block;width:100%}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 14px;text-align:left;overflow:hidden;transition:transform .15s,border-color .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);border-color:#5b4bb0;box-shadow:0 12px 30px rgba(10,0,40,.4)}
+.card .art{height:130px;border-radius:12px;margin-bottom:12px;display:block;width:100%}
 .card .tag{font-size:12px;font-weight:700}
-.card h3{font-size:17px;margin:4px 0 4px;letter-spacing:-.01em}
+.card h3{font-size:17px;margin:3px 0 4px;letter-spacing:-.01em}
 .card p{font-size:13.5px;color:var(--mute);line-height:1.4}
-.card .badge{position:absolute;top:22px;right:22px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.92);color:#16204a;padding:4px 9px;border-radius:9px}
-.foot a{color:var(--acc)}
+.card .feat{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.card .feat span{font-size:11.5px;font-weight:700;color:var(--mute);background:var(--bg2);border-radius:7px;padding:3px 8px}
+.card .badge{position:absolute;top:20px;right:20px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.94);color:#16204a;padding:4px 9px;border-radius:9px}
+.fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.famc{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:18px;text-decoration:none;color:#fff;min-height:110px;position:relative;overflow:hidden}
+.famc b{font-size:19px}.famc span{font-size:13.5px;opacity:.9;line-height:1.4}.famc em{font-style:normal;font-weight:800;font-size:13.5px;margin-top:auto}
+.famc.fa{background:linear-gradient(135deg,#6d28d9,#db2777 60%,#f97316)}
+.famc.fb{background:linear-gradient(135deg,#0f172a,#1e3a8a 50%,#06b6d4);border:1px solid #1e40af}
+.famc:hover{filter:brightness(1.08)}
 .foot{margin-top:36px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.install{display:none;margin-top:18px;padding:10px 16px;border-radius:12px;background:var(--warm);color:#1b1300;font-weight:800}
-
+.foot a{color:var(--acc)}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:18px;margin-top:18px}
+  .hfig{height:230px}
+  .how{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:8px 8px 10px;border-radius:14px}
+  .card .art{height:86px;margin-bottom:8px}
+  .card h3{font-size:14.5px;line-height:1.2}
+  .card p{display:none}
+  .card .feat{margin-top:6px;gap:4px}
+  .card .feat span{font-size:10.5px;padding:2px 6px}
+  .card .badge{top:12px;right:12px;font-size:10.5px;padding:3px 7px}
+  .hero h2{font-size:34px}
+}
 /* ---------- SIM SHELL ---------- */
 .sim{display:grid;grid-template-columns:1fr 340px;grid-template-rows:auto 1fr;height:100dvh}
 .top{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
@@ -166,5 +209,55 @@ canvas.plot{width:100%;height:180px;display:block}
   .game{max-width:230px}
 }
 .sim:fullscreen{background:var(--bg)}
+/* ---------- tablet portrait (iPad κ.λπ.) ---------- */
+@media (min-width:601px) and (max-width:860px){
+  .top .t small{display:block}
+  .top .t h2{font-size:17px}
+  .top .mode{width:auto;flex:1 1 100%}
+  .sim{grid-template-rows:auto 56dvh auto}
+  .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;padding:14px}
+  .panel>.sec:has(canvas.plot),.panel>.theory{grid-column:1/-1}
+  .actbox{left:auto;right:12px;top:12px;width:330px;max-height:calc(100% - 96px)}
+  .game{max-width:260px;font-size:13.5px}
+  .hud{font-size:13px;padding:9px 12px}
+  .coach{display:block}
+  .how{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .how div{grid-template-columns:1fr;row-gap:6px}
+  .how .hi{grid-row:auto}
+  .hfig{height:320px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* ---------- tablet landscape / μικρό λάπτοπ ---------- */
+@media (min-width:861px) and (max-width:1199px){
+  .sim{grid-template-columns:1fr 310px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* ---------- μεγάλες οθόνες ---------- */
+@media (min-width:1500px){
+  .home{max-width:1380px}
+  .hero{gap:40px}
+  .hero h2{font-size:58px}
+  .hero p{font-size:18px;max-width:580px}
+  .hfig{height:440px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card .art{height:150px}
+  .sim{grid-template-columns:1fr 390px}
+  .panel{padding:16px;gap:14px}
+}
 @media (prefers-reduced-motion:reduce){.card,.banner,.sw,.sw::after{transition:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- τύποι (LaTeX) ---------- */
+.tx{font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;font-size:1.08em;white-space:nowrap;letter-spacing:.01em}
+.tx i{font-style:italic}
+.tx .tu{font-style:normal}
+.tx .to{padding:0 .18em}
+.tx sub,.tx sup{font-size:.7em;line-height:0;font-style:normal}
+.tx sub i,.tx sup i{font-style:italic}
+.tx .tf{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.92em}
+.tx .tf>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em .05em}
+.tx .tf>span:last-child{padding:.05em .2em 0}
+.tx .ts>span{border-top:1px solid currentColor;padding:0 .1em;margin-left:.04em}
+.tx .tv{position:relative;display:inline-block}
+.tx .tv::after{content:"→";position:absolute;left:0;right:0;top:-.72em;font-size:.7em;text-align:center;font-style:normal}
+.theory .tx,.actbox .tx,.game .tx{font-size:1.12em}

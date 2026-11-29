@@ -15,12 +15,12 @@ reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Από
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{liq:'water',m:1,k:80,b:.5,A0:1,env:true,vec:false,plot:'x',slow:false},
  panel:
-  UI.sec('Υγρό',UI.seg('liq',LIQ.map(l=>[l[0],l[1]]),'water')+'<div style="height:12px"></div>'+UI.range('b','Σταθερά απόσβεσης b',0,8,.05,.5,'kg/s',2))+
-  UI.sec('Ταλαντωτής',UI.range('m','Μάζα m',.5,5,.5,1,'kg',1)+UI.range('k','Σταθερά ελατηρίου k',10,200,5,80,'N/m',0)+UI.range('A0','Αρχικό πλάτος A₀',.2,1.5,.05,1,'m',2))+
-  UI.sec('Εμφάνιση',UI.sw('env','Περιβάλλουσα e^(−Λt)','#ffb547',true)+UI.sw('vec','Δυνάμεις','#e53935',false))+
-  UI.sec('Μεγέθη',UI.res([['L','Λ = b/2m'],['T','Περίοδος T'],['th','Χρόνος υποδιπλ. t½'],['r','Λόγος Aₙ/Aₙ₊₁'],['reg','Είδος απόσβεσης'],['E','Ενέργεια τώρα']]))+
-  UI.plot('plot','Διάγραμμα',[['x','x(t)'],['E','E(t)']],'x')+
-  UI.theory('Δύναμη απόσβεσης: <code>F = −b·u</code><br>Πλάτος: <code>A = A₀·e^(−Λt)</code>, <code>Λ = b / 2m</code><br>Χρόνος υποδιπλασιασμού: <code>t½ = ln2 / Λ</code><br>Ο λόγος δύο διαδοχικών μεγίστων μένει σταθερός: <code>Aₙ/Aₙ₊₁ = e^(ΛT)</code>'),
+  UI.sec('Υγρό',UI.seg('liq',LIQ.map(l=>[l[0],l[1]]),'water')+'<div style="height:12px"></div>'+UI.range('b','Σταθερά απόσβεσης $b$',0,8,.05,.5,'kg/s',2))+
+  UI.sec('Ταλαντωτής',UI.range('m','Μάζα $m$',.5,5,.5,1,'kg',1)+UI.range('k','Σταθερά ελατηρίου $k$',10,200,5,80,'N/m',0)+UI.range('A0','Αρχικό πλάτος $A_0$',.2,1.5,.05,1,'m',2))+
+  UI.sec('Εμφάνιση',UI.sw('env','Περιβάλλουσα $A_0 e^{-Λt}$','#ffb547',true)+UI.sw('vec','Δυνάμεις','#e53935',false))+
+  UI.sec('Μεγέθη',UI.res([['L','$Λ = b/2m$'],['T','Περίοδος $T$'],['th','Χρόνος υποδιπλ. $t_{1/2}$'],['r','Λόγος $A_n/A_{n+1}$'],['reg','Είδος απόσβεσης'],['E','Ενέργεια $E$']]))+
+  UI.plot('plot','Διάγραμμα',[['x','$x(t)$'],['E','$E(t)$']],'x')+
+  UI.theory('Δύναμη απόσβεσης: $F = -b \\cdot u$<br>Πλάτος: $A = A_0 e^{-Λt}$, $Λ = \\frac{b}{2m}$<br>Χρόνος υποδιπλασιασμού: $t_{1/2} = \\frac{\\ln 2}{Λ}$<br>Ο λόγος δύο διαδοχικών μεγίστων μένει σταθερός: $\\frac{A_n}{A_{n+1}} = e^{ΛT}$'),
  build(api){
   const {S,ctx}=api;
   let sgn=1,x=S.A0,v=0,t=0,run=false,hist=[],peaks=[],grab=false,target=null,checkAt=null;
@@ -47,7 +47,7 @@ reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Από
     const my=eqY-x*sc;spring(c,cx,topY,cx,my-6,14,10,'#cdd5f5',2.5);const wh=weight(c,cx,my-8,S.m,'#7c9cff');
     // bubbles in liquid when moving
     if(Math.abs(v)>.3&&S.liq!=='air'&&Math.random()<.4)FX.burst(cx+(Math.random()-.5)*30,my+wh,{n:1,a0:-Math.PI/2,spread:.3,v:40,col:'rgba(255,255,255,',r:3,grav:-80,life:.8});
-    if(S.vec){const fk=Math.min(60,sc*.4)/Math.max(S.k*S.A0,1);arrow(c,cx-30,my+wh/2-8,0,S.k*x*fk,'#e53935','F_επ',{off:20});arrow(c,cx+30,my+wh/2-8,0,S.b*v*fk,'#ff8f00','F_αντ',{off:20});}
+    if(S.vec){const fk=Math.min(60,sc*.4)/Math.max(S.k*S.A0,1);arrow(c,cx-30,my+wh/2-8,0,S.k*x*fk,'#e53935','F_{επ}',{off:20});arrow(c,cx+30,my+wh/2-8,0,S.b*v*fk,'#ff8f00','F_{αντ}',{off:20});}
     if(!run)handle(c,cx,my+wh+4,'ns');
     scope(c,W,H);
     const E=.5*S.k*x*x+.5*S.m*v*v;api.out('E',fmt(E,2)+' J');
@@ -60,8 +60,8 @@ reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Από
       c.strokeStyle='#36e2c4';c.lineWidth=2.4;c.beginPath();let first=true;hist.forEach(h=>{if(h[0]<t0)return;const yy=midY-h[1]/1.5*amp;first?c.moveTo(XX(h[0]),yy):c.lineTo(XX(h[0]),yy);first=false;});c.stroke();
       peaks.forEach(p=>{if(p[0]<t0)return;c.fillStyle='#ffb547';c.beginPath();c.arc(XX(p[0]),midY-p[1]/1.5*amp,4,0,7);c.fill();});
       c.fillStyle='#cdd5f5';c.font='700 11px Inter,system-ui';c.textAlign='left';c.textBaseline='top';c.fillText('x(t) · τελευταία 12 s',gx0+12,gy0+8);
-      if(target){const yh=midY-S.A0/2/1.5*amp;c.strokeStyle='#ff6fa8';c.setLineDash([6,4]);c.beginPath();c.moveTo(gx0+10,yh);c.lineTo(gx1-10,yh);c.stroke();c.setLineDash([]);c.fillStyle='#ff6fa8';c.textAlign='right';c.fillText('A₀/2',gx1-12,yh-14);
-        if(target.th>=t0&&target.th<=t0+span){c.strokeStyle='#ff6fa8';c.beginPath();c.moveTo(XX(target.th),gy0+24);c.lineTo(XX(target.th),gy1-6);c.stroke();c.textAlign='center';c.fillText('στόχος t½',XX(target.th),gy1-20);}}}
+      if(target){const yh=midY-S.A0/2/1.5*amp;c.strokeStyle='#ff6fa8';c.setLineDash([6,4]);c.beginPath();c.moveTo(gx0+10,yh);c.lineTo(gx1-10,yh);c.stroke();c.setLineDash([]);c.fillStyle='#ff6fa8';c.textAlign='right';c.fillText('$A_0$/2',gx1-12,yh-14);
+        if(target.th>=t0&&target.th<=t0+span){c.strokeStyle='#ff6fa8';c.beginPath();c.moveTo(XX(target.th),gy0+24);c.lineTo(XX(target.th),gy1-6);c.stroke();c.textAlign='center';c.fillText('στόχος $t_{1/2}$',XX(target.th),gy1-20);}}}
   }
   function graph(){const k=S.plot==='x'?1:2;const pts=hist.map(h=>[h[0],h[k]]);const te=Math.max(8,t);
     const ser=[{pts,col:k===1?'#36e2c4':'#a78bfa',dot:1}];
@@ -69,8 +69,8 @@ reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Από
     api.plot('plot',{xmax:te,ymin:k===1?-S.A0*1.1:0,ymax:k===1?S.A0*1.1:.5*S.k*S.A0*S.A0*1.1,xl:'t (s)',yl:k===1?'x (m)':'E (J)',series:ser});}
   function newRound(){api.set('liq','custom');api.set('m',[1,1.5,2,3][Math.random()*4|0]);api.set('k',100);api.set('A0',1);
     const th=Math.round((1.5+Math.random()*5)*2)/2;const bNeed=2*S.m*Math.LN2/th;if(bNeed>7.5)return newRound();target={th,bNeed};api.set('b',Math.round((bNeed*(Math.random()<.5?.4:2))*20)/20);reset();vals();
-    api.game.goal(`Βαρίδι <b>m = ${fmt(S.m,1)} kg</b>. Ρύθμισε τη σταθερά απόσβεσης <b>b</b> ώστε το πλάτος να υποδιπλασιάζεται σε <b>t½ = ${fmt(th,1)} s</b> (±8%). Πάτα <b>Έλεγχος</b>.`,
-      `t½ = ln2 / Λ και Λ = b / 2m<br>→ b = 2m·ln2 / t½ = ;`);}
+    api.game.goal(`Βαρίδι <b>$m$ = ${fmt(S.m,1)} kg</b>. Ρύθμισε τη σταθερά απόσβεσης <b>$b$</b> ώστε το πλάτος να υποδιπλασιάζεται σε <b>$t_{1/2}$ = ${fmt(th,1)} s</b> (±8%). Πάτα <b>Έλεγχος</b>.`,
+      `$t_{1/2} = \\frac{\\ln 2}{Λ}$ και $Λ = \\frac{b}{2m}$<br>$\\Rightarrow b = \\frac{2m \\ln 2}{t_{1/2}}$ = ;`);}
   function release(){grab=false;const A=Math.round(Math.abs(x)*20)/20;if(A<.05){reset();return;}sgn=Math.sign(x)||1;api.set('A0',clamp(A,.2,1.5));x=sgn*S.A0;v=0;t=0;hist=[];peaks=[];run=true;api.btn('play',UI.ico.pause+' Παύση');api.coachOff();SFX.play('pop');}
   vals();reset();
   /* =================== 3D =================== */
@@ -111,8 +111,8 @@ reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Από
    probe:()=>({runs:LOG.slice()}),probeReset(){LOG=[];},
    frame(dt){if(run&&!grab){const k=S.slow?.35:1,n=10,h=dt*k/n;for(let i=0;i<n;i++)step(h);if(!logged&&t>3){logged=true;LOG.push({liq:S.liq,b:S.b,m:S.m,k:S.k,L:S.b/(2*S.m),w0:Math.sqrt(S.k/S.m),A0:S.A0});}hist.push([t,x,.5*S.k*x*x+.5*S.m*v*v]);if(hist.length>3000)hist.shift();
       if(checkAt&&t>=target.th){const ok=Math.abs(S.b-target.bNeed)/target.bNeed<=.08;checkAt=null;
-        if(ok)api.game.win(cx,eqY,`Με b = ${fmt(S.b,2)} kg/s, t½ = ${fmt(2*S.m*Math.LN2/S.b,2)} s`);
-        else api.game.miss(S.b<target.bNeed?'Σβήνει πολύ αργά':'Σβήνει πολύ γρήγορα',`Με αυτό το b: t½ = ${fmt(S.b>0?2*S.m*Math.LN2/S.b:Infinity,2)} s`,`Χρειαζόταν b ≈ ${fmt(target.bNeed,2)} kg/s`);}}
+        if(ok)api.game.win(cx,eqY,`Με $b$ = ${fmt(S.b,2)} kg/s, $t_{1/2}$ = ${fmt(2*S.m*Math.LN2/S.b,2)} s`);
+        else api.game.miss(S.b<target.bNeed?'Σβήνει πολύ αργά':'Σβήνει πολύ γρήγορα',`Με αυτό το $b$: $t_{1/2}$ = ${fmt(S.b>0?2*S.m*Math.LN2/S.b:Infinity,2)} s`,`Χρειαζόταν $b$ ≈ ${fmt(target.bNeed,2)} kg/s`);}}
      if(!V3.frame(dt))draw();api.tick()&&graph();},
    destroy(){V3.destroy();},
    act(a){if(V3.act(a))return;if(a==='play'){if(!run&&t>0&&Math.abs(x)<.01){reset();}run=!run;api.btn('play',run?UI.ico.pause+' Παύση':UI.ico.play+' Συνέχεια');}
