@@ -1,5 +1,5 @@
 /* ============ Ηλεκτρικά Κυκλώματα ============ */
-reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Νόμος του Ohm',game:true,
+reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Νόμος του Ohm',game:true,secret:['Req','It','Vs','P'],
  desc:'Λάμπες και αντιστάτες σε σειρά και παράλληλα. Δες το ρεύμα να κυλά, αλλά μην κάψεις τις λάμπες.',
  art(c,w,h,col){c.strokeRect(w/2-70,h/2-34,140,68);c.fillStyle='#151d3b';c.fillRect(w/2-80,h/2-12,20,24);c.beginPath();c.moveTo(w/2-78,h/2-6);c.lineTo(w/2-62,h/2-6);c.moveTo(w/2-74,h/2+4);c.lineTo(w/2-66,h/2+4);c.stroke();
    const g=c.createRadialGradient(w/2+10,h/2-34,2,w/2+10,h/2-34,34);g.addColorStop(0,'rgba(255,230,120,.9)');g.addColorStop(1,'rgba(255,230,120,0)');c.fillStyle=g;c.beginPath();c.arc(w/2+10,h/2-34,34,0,7);c.fill();
@@ -19,16 +19,17 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
  build(api){
   const {S,ctx}=api;const VMAX=12;
   let LOG=[];
+  let fault=null,meas=new Set();const dead=i=>burnt[i]||(fault&&fault.bad===i&&fault.type==='open'),Rs=i=>fault&&fault.bad===i&&fault.type==='short'?.001:Rv(i);
   let burnt=[0,0,0,0],closed=true,phase=[0,0,0,0],mainPhase=0,sol=null,layout=null,target=null,scrub=null;
   const groups=()=>S.topo.split('-').map(g=>g.split('').map(Number));
   const Rv=i=>S['R'+(i+1)];
-  function solve(){const G=groups();let Rt=0,open=!closed;const gR=G.map(g=>{let inv=0;g.forEach(i=>{if(!burnt[i])inv+=1/Rv(i);});if(inv===0){open=true;return Infinity;}return 1/inv;});
+  function solve(){const G=groups();let Rt=0,open=!closed;const gR=G.map(g=>{let inv=0;g.forEach(i=>{if(!dead(i))inv+=1/Rs(i);});if(inv===0){open=true;return Infinity;}return 1/inv;});
     gR.forEach(r=>Rt+=r);let I,V;
     if(S.ctl==='V'){V=S.V;I=open?0:V/Rt;}else{I=open?0:S.I;V=open?S.V:I*Rt;}
-    const el=[];G.forEach((g,gi)=>{const Vg=open?0:I*gR[gi];g.forEach(i=>{el[i]={V:burnt[i]?Vg:Vg,I:burnt[i]?0:Vg/Rv(i),g:gi};});});
+    const el=[];G.forEach((g,gi)=>{const Vg=open?0:I*gR[gi];g.forEach(i=>{el[i]={V:burnt[i]?Vg:Vg,I:dead(i)?0:Vg/Rs(i),g:gi};});});
     sol={I,V,Rt:open&&!closed?Rt:Rt,el,open,G};LOG.push({topo:S.topo,R:[S.R1,S.R2,S.R3,S.R4],I,V,closed,open,kind:S.kind,ctl:S.ctl,el:el.map(e=>e?{I:e.I,V:e.V}:null)});if(LOG.length>200)LOG.shift();
     api.out('Req',isFinite(Rt)?fmt(Rt,1)+' Ω':'∞ (ανοιχτό)');api.out('It',fmt(I,3)+' A');api.out('Vs',fmt(V,1)+' V');api.out('P',fmt(V*I,2)+' W');
-    api.$('[data-table]').innerHTML='<table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;color:#cdd5f5;font-size:13px">'+
+    api.$('[data-table]').innerHTML=api.hideAns?'Οι τιμές εμφανίζονται όταν λύσεις την άσκηση.':'<table style="width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;color:#cdd5f5;font-size:13px">'+
       '<tr style="color:#94a0c8"><td>Στοιχείο</td><td style="text-align:right">$R$</td><td style="text-align:right">$V$</td><td style="text-align:right">$I$</td></tr>'+
       G.flat().sort().map(i=>`<tr><td>$${S.kind==='bulb'?'Λ':'R'}_${i+1}$${burnt[i]?' (καμένη)':''}</td><td style="text-align:right">${Rv(i)} Ω</td><td style="text-align:right">${fmt(el[i].V,2)} V</td><td style="text-align:right">${fmt(el[i].I,3)} A</td></tr>`).join('')+'</table>';
     if(S.kind==='bulb'&&closed){let pop=false;G.flat().forEach(i=>{if(!burnt[i]&&el[i].V>VMAX+1e-9){burnt[i]=1;pop=true;const L=layout&&layout.el[i];if(L){FX.sparks(L.x,L.y);FX.burst(L.x,L.y-10,{n:12,col:'rgba(120,120,130,',v:60,grav:-40,r:6,grow:1,life:1.2});}}});
@@ -72,7 +73,7 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
         c.save();if(scrub===i){c.shadowColor='#7c9cff';c.shadowBlur=16;}
         if(S.kind==='bulb'){wire([[e.x-26,e.y],[e.x-9,e.y],[e.x-9,e.y+6]],phase[i],0);wire([[e.x+26,e.y],[e.x+9,e.y],[e.x+9,e.y+6]],phase[i],0);bulb(e.x,e.y+10,i);}else resistor(e.x,e.y,i);c.restore();
         const nm='$'+(S.kind==='bulb'?'Λ':'R')+'_'+(i+1)+'$';pill(ctx,e.x,e.y+(S.kind==='bulb'?36:24),`${nm} · ${Rv(i)} Ω`,scrub===i?'#7c9cff':'#fff','#16204a',11);
-        if(S.meters){const t1=`${fmt(sol.el[i].I,3)} A · ${fmt(sol.el[i].V,2)} V`;pill(ctx,e.x,e.y-(S.kind==='bulb'?52:24),t1,burnt[i]?'#6b6f80':'#16204a',burnt[i]?'#fff':'#ffe14d',11);}});});
+        if(fault?(!api.hideAns||meas.has(i)):(S.meters&&!api.hideAns)){const t1=`${fmt(sol.el[i].I,3)} A · ${fmt(sol.el[i].V,2)} V`;pill(ctx,e.x,e.y-(S.kind==='bulb'?52:24),t1,burnt[i]?'#6b6f80':'#16204a',burnt[i]?'#fff':'#ffe14d',11);}});});
     // battery & switch
     battery(Lo.bat.x,Lo.bat.y);
     const sx=Lo.sw.x,sy=Lo.yB;c.fillStyle='#16204a';c.beginPath();c.arc(sx-28,sy,6,0,7);c.arc(sx+28,sy,6,0,7);c.fill();
@@ -80,8 +81,8 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
     pill(c,sx,sy+26,closed?'Διακόπτης κλειστός':'Διακόπτης ανοιχτός',closed?'#16204a':'#ff3d2e','#fff',11);
     // ammeter
     const ax=(Lo.xL+gx[0].l)/2,ay=Lo.rail;c.fillStyle='#fff';c.strokeStyle='#16204a';c.lineWidth=2.5;c.beginPath();c.arc(ax,ay,17,0,7);c.fill();c.stroke();c.fillStyle='#16204a';c.font='900 14px Inter,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('A',ax,ay+1);
-    pill(c,ax,ay-30,fmt(I,3)+' A','#16204a','#fff',11);
-    api.hud([['V',fmt(sol.V,1)+' V'],['I',fmt(I,3)+' A'],['R_{ολ}',isFinite(sol.Rt)?fmt(sol.Rt,1)+' Ω':'∞']]);}
+    pill(c,ax,ay-30,api.hideAns&&!fault?'? A':fmt(I,3)+' A','#16204a','#fff',11);
+    const hd=api.hideAns;api.hud([['V',fmt(sol.V,1)+' V'],['I',hd&&!fault?'?':fmt(I,3)+' A'],['R_{ολ}',hd?'?':isFinite(sol.Rt)?fmt(sol.Rt,1)+' Ω':'∞']]);}
   function rangesVis(){const used=new Set(groups().flat());[0,1,2,3].forEach(i=>{const el=api.$(`[data-k="R${i+1}"]`).closest('.ctl');el.style.display=used.has(i)?'':'none';});
     api.$('[data-k="V"]').closest('.ctl').style.display=S.ctl==='V'?'':'none';api.$('[data-k="I"]').closest('.ctl').style.display=S.ctl==='I'?'':'none';}
   function newRound(){const opts=api.G.level<3?['0-1','01','0']:['01-2','0-12','0-1-2','012','01-23'];
@@ -97,23 +98,25 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
   return{
    probe:()=>({log:LOG.slice()}),probeReset(){LOG=[];},
    frame(dt){if(!api.W)return;draw(dt);},
-   act(a){if(a==='fix'){burnt=[0,0,0,0];SFX.play('pop');solve();}
+   act(a){if(a==='reset'){burnt=[0,0,0,0];closed=true;fault=null;meas.clear();solve();return;}if(a==='fix'){burnt=[0,0,0,0];SFX.play('pop');solve();}
      if(a==='sw'){closed=!closed;SFX.play('click');solve();}
      if(a==='check'&&api.isGame()&&!api.G.busy){burnt=[0,0,0,0];closed=true;target.checking=true;solve();if(!target.checking)return;target.checking=false;const I=sol.el[target.who].I;
        if(Math.abs(I-target.I)<=target.I*.03+1e-9){const L=layout.el[target.who];api.game.win(L.x,L.y,`I = ${fmt(I,3)} A με V = ${fmt(S.V,1)} V`);}
        else api.game.miss(I<target.I?'Λίγο ρεύμα, ανέβασε την τάση':'Πολύ ρεύμα, κατέβασε την τάση',`Τώρα: ${fmt(I,3)} A`,`Χρειαζόταν V ≈ ${fmt(target.Vneed,1)} V`);}},
+   exSetup(o){if(o.fault){fault=o.fault;meas.clear();solve();}},measCount:()=>meas.size,
+   exMode(on){if(!on&&fault){fault=null;meas.clear();solve();}},
    change(k){if(k==='topo'||k==='kind'||k==='ctl'){rangesVis();}if(k==='kind'&&S.kind==='res')burnt=[0,0,0,0];solve();},
    mode(g){['topo','kind','ctl','R1','R2','R3','R4','I'].forEach(k=>api.disable(k,g));if(!g){target=null;burnt=[0,0,0,0];closed=true;api.set('topo','0-1');api.set('V',6);rangesVis();solve();}},
    newRound,
    hit(p){if(!layout)return null;const Lo=layout;
-     if(Math.abs(p.x-Lo.bat.x)<30&&Math.abs(p.y-Lo.bat.y)<60)return'bat';
+     if(Math.abs(p.x-Lo.bat.x)<30&&Math.abs(p.y-Lo.bat.y)<60)return fault?null:'bat';
      if(Math.abs(p.x-Lo.sw.x)<40&&Math.abs(p.y-Lo.sw.y)<30)return'swt';
-     if(!api.isGame())for(const i of groups().flat()){const e=Lo.el[i];if(Math.abs(p.x-e.x)<34&&Math.abs(p.y-e.y)<34)return'e'+i;}return null;},
+     if(!api.isGame())for(const i of groups().flat()){const e=Lo.el[i];if(Math.abs(p.x-e.x)<34&&Math.abs(p.y-e.y)<34)return(fault?'m':'e')+i;}return null;},
    cursor:k=>k==='bat'?'ns-resize':k==='swt'?'pointer':'ew-resize',
    down(k,p,d){if(k[0]==='e'){scrub=+k[1];d.r0=Rv(scrub);}if(k==='bat'){d.v0=S.ctl==='V'?S.V:S.I;}},
    drag(k,p,d){if(k[0]==='e'){const i=+k[1];api.set('R'+(i+1),clamp(Math.round(d.r0+(p.x-d.x0)/2),1,200));solve();}
      if(k==='bat'){if(S.ctl==='V')api.set('V',clamp(Math.round((d.v0-(p.y-d.y0)/8)*10)/10,0,24));else api.set('I',clamp(Math.round((d.v0-(p.y-d.y0)/300)*100)/100,0,1.5));solve();}},
-   up(k,p,d){scrub=null;if(k==='swt'&&!d.moved)this.act('sw');},
+   up(k,p,d){scrub=null;if(k&&k[0]==='m'&&!d.moved){meas.add(+k[1]);SFX.play('click');api.xRefresh&&api.xRefresh();return;}if(k==='swt'&&!d.moved)this.act('sw');},
    tap(){api.tip();},
   };
  }});

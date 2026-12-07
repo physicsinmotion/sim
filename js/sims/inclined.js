@@ -1,5 +1,5 @@
 /* ============ Κεκλιμένο Επίπεδο ============ */
-reg({id:'inclined',cls:'a',title:'Κεκλιμένο Επίπεδο',sub:'Δυνάμεις & τριβή',game:true,
+reg({id:'inclined',cls:'a',title:'Κεκλιμένο Επίπεδο',sub:'Δυνάμεις & τριβή',game:true,secret:['N','T','a','state'],secretHud:['α'],
  desc:'Κιβώτιο σε πλαγιά: βάρος, κάθετη αντίδραση, τριβή, ενέργειες. Βρες την οριακή γωνία.',
  art(c,w,h,col){c.globalAlpha=.25;c.beginPath();c.moveTo(20,h-16);c.lineTo(w-20,h-16);c.lineTo(w-20,24);c.closePath();c.fill();c.globalAlpha=1;c.stroke();
    const a=Math.atan2(h-40,w-40);c.save();c.translate(w*.58,h*.5);c.rotate(-a);c.fillStyle='#c8873a';c.fillRect(-16,-26,32,26);c.restore();
@@ -17,7 +17,7 @@ reg({id:'inclined',cls:'a',title:'Κεκλιμένο Επίπεδο',sub:'Δυν
   UI.plot('plot','Διάγραμμα',[['ut','$u$ – $t$'],['st','$x$ – $t$']],'ut')+
   UI.theory('Συνιστώσες βάρους: $w_x = mg\\,ημθ$, $w_y = mg\\,συνθ$<br>Κάθετη αντίδραση: $N = mg\\,συνθ - F\\,ημφ$<br>Τριβή ολίσθησης: $T = μN$<br>Γλιστράει μόνο του αν $εφθ > μ$.<br>Θεμελιώδης νόμος: $ΣF = m \\cdot α$'),
  build(api){
-  const {S,ctx}=api;const L=10,g=9.81;
+  const {S,ctx}=api;const L=10;let g=9.81;
   const PRE=[null,{th:25,mu:0,F:0,phi:0,s:.85},{th:30,mu:.2,F:0,phi:0,s:.85},{th:25,mu:.15,F:35,phi:0,s:.2},{th:20,mu:.36,F:0,phi:0,s:.5}];
   let s0=.85*L,s=s0,v=0,t=0,run=false,Q=0,WF=0,hist=[],status='',thc=0,testing=false,lastA=0,stuckT=0;
   const mat=mu=>mu<.06?'πάγος':mu<.25?'λείο ξύλο':mu<.5?'τραχύ ξύλο':mu<.75?'λάστιχο':'γυαλόχαρτο';
@@ -100,6 +100,7 @@ reg({id:'inclined',cls:'a',title:'Κεκλιμένο Επίπεδο',sub:'Δυν
         setTimeout(()=>{if(api.isGame()&&!api.G.busy)reset();},1400);}
       if(!testing&&stuckT>1.5&&!api.isGame()){run=false;api.btn('play',UI.ico.play+' Συνέχεια');}}
      draw();api.tick()&&graph();},
+   exMode(on){g=on?10:9.81;},exSetup(o){if(o.dist!=null)s0=o.dist;},
    act(a){if(a==='play'){if(api.isGame())return this.act('test');if(status.startsWith('Έφτασε'))reset();run=!run;api.btn('play',run?UI.ico.pause+' Παύση':UI.ico.play+' Συνέχεια');stuckT=0;}
      if(a==='reset')reset();if(a==='slow'){S.slow=!S.slow;api.btn('slow',null,S.slow);}
      if(a==='test'&&api.isGame()&&!api.G.busy&&!testing){reset();testing=true;run=true;api.btn('play',UI.ico.pause+' Δοκιμή');}},

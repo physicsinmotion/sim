@@ -99,12 +99,55 @@ const UI={
   playBtn:'<button data-act="play" title="Εκκίνηση / Παύση" class="go blue"></button>',
 };
 
+/* ---------------- σύνδεσμοι καθηγητή: οι ρυθμίσεις ταξιδεύουν στο hash ---------------- */
+const hashId=()=>location.hash.slice(1).split('?')[0];
+const hashQ=()=>new URLSearchParams(location.hash.split('?')[1]||'');
+function shareURL(sim,api,mode,v3){const S=api.S,def=sim.state||{},q=new URLSearchParams();
+  Object.keys(def).forEach(k=>{if(k==='slow')return;const v=S[k],d=def[k];if(typeof v==='boolean'||typeof v==='string'||(typeof v==='number'&&isFinite(v))){const r=typeof v==='number'?+v.toFixed(4):v;if(r!==d)q.set(k,String(r));}});
+  if(mode&&mode!=='explore')q.set('m',mode);if(v3)q.set('v','3d');
+  const s=q.toString();return location.href.split('#')[0]+'#'+sim.id+(s?'?'+s:'');}
+function applyQuery(sim,api,inst){const q=hashQ();if(![...q.keys()].length)return;let n=0;const def=sim.state||{},R=api.root;
+  Object.keys(def).forEach(k=>{if(!q.has(k))return;let v=q.get(k);const d=def[k];
+    try{const sl=R.querySelector(`[data-k="${k}"]`),sg=R.querySelector(`[data-seg="${k}"]`),sw=R.querySelector(`[data-sw="${k}"]`);
+      if(typeof d==='number'){v=parseFloat(v);if(!isFinite(v)||(!sl&&!sg))return;if(sl)v=clamp(v,+sl.min,+sl.max);else if(!sg.querySelector(`[data-v="${v}"]`))return;}
+      else if(typeof d==='boolean'){if(!sw)return;v=v==='true';}
+      else if(typeof d==='string'){if(!sg||!sg.querySelector(`[data-v="${CSS.escape(v)}"]`))return;}
+      else return;
+      api.set(k,v);inst.change&&inst.change(k,v);n++;}catch(e){}});
+  const m=q.get('m');if(m&&((m==='act'&&sim.activity)||(m==='game'&&sim.game))){const b=R.querySelector(`.mode [data-m="${m}"]`);if(b)b.click();}
+  if(q.get('v')==='3d'&&sim.has3d)setTimeout(()=>{if(!api.dead&&inst.act)inst.act('view');},500);
+  if(n||m)api.banner('Ρυθμίσεις από σύνδεσμο','Η προσομοίωση άνοιξε έτοιμη, όπως την έστειλε ο καθηγητής σου.',2800);}
+function closeShare(){const d=document.getElementById('shareDlg');if(!d)return;d.remove();const b=document.querySelector('#simView .sh');if(b)b.focus({preventScroll:true});}
+function openShare(sim,api){closeShare();
+  const modes=[['explore','Εξερεύνηση']];if(sim.activity)modes.push(['act','Διερεύνηση']);if(sim.game)modes.push(['game','Παιχνίδι ★']);
+  let mode=modes.some(m=>m[0]===api.S.mode)?api.S.mode:'explore',v3=false;
+  const d=document.createElement('div');d.id='shareDlg';d.className='dlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Κοινοποίηση προσομοίωσης');
+  d.innerHTML=`<div class="dlgb"><button class="x" aria-label="Κλείσιμο">✕</button><h3>Στείλε την προσομοίωση</h3><p>Ο σύνδεσμος (ή το QR) ανοίγει το «${sim.title}» με τις ρυθμίσεις που έχεις τώρα. Ιδανικό για να το δώσεις στους μαθητές ή να το προβάλεις.</p>
+   ${modes.length>1?`<div class="lbl">Να ανοίγει σε:</div><div class="seg" data-dm>${modes.map(([v,l])=>`<button data-v="${v}" class="${v===mode?'on':''}" aria-pressed="${v===mode}">${l}</button>`).join('')}</div>`:''}
+   ${sim.has3d?`<div class="tog"><span>Να ανοίγει σε 3D</span><button class="sw" data-d3 role="switch" aria-checked="false" aria-label="Να ανοίγει σε 3D"></button></div>`:''}
+   <canvas class="qr" role="img" aria-label="Κωδικός QR με τον σύνδεσμο"></canvas><p class="note" data-nq style="display:none">Ο σύνδεσμος είναι πολύ μεγάλος για QR. Αντίγραψέ τον.</p>
+   <input class="lnk" readonly aria-label="Σύνδεσμος"><div class="acts"><button data-s="copy">Αντιγραφή συνδέσμου</button>${navigator.share?'<button data-s="share" class="alt">Κοινοποίηση…</button>':''}<button data-s="big" class="alt">QR σε μεγάλο μέγεθος</button></div></div>`;
+  document.body.appendChild(d);
+  const cv=d.querySelector('canvas'),inp=d.querySelector('input');
+  function refresh(){const url=shareURL(sim,api,mode,v3);inp.value=url;const ok=QR.draw(cv,url,8);cv.style.display=ok?'':'none';d.querySelector('[data-nq]').style.display=ok?'none':'';d.querySelector('[data-s=big]').style.display=ok?'':'none';}
+  refresh();
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.x')){closeShare();return;}
+    const sg=e.target.closest('[data-dm] button');if(sg){mode=sg.dataset.v;d.querySelectorAll('[data-dm] button').forEach(x=>{x.classList.toggle('on',x===sg);x.setAttribute('aria-pressed',x===sg);});refresh();return;}
+    const t=e.target.closest('[data-d3]');if(t){v3=!v3;t.classList.toggle('on',v3);t.setAttribute('aria-checked',v3);refresh();return;}
+    const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
+    if(k==='copy'){const done=()=>{b.textContent='Αντιγράφηκε ✓';setTimeout(()=>{b.textContent='Αντιγραφή συνδέσμου';},1600);};
+      const old=()=>{inp.select();try{document.execCommand('copy');}catch(_){}done();};
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(inp.value).then(done,old);else old();}
+    if(k==='share')navigator.share({title:sim.title+' · PiM SIM',url:inp.value}).catch(()=>{});
+    if(k==='big'){d.classList.toggle('big');b.textContent=d.classList.contains('big')?'Μικρότερο QR':'QR σε μεγάλο μέγεθος';}});
+  d.querySelector('.x').focus();}
+
 /* ---------------- shell / mount ---------------- */
 function mount(sim,root){
   const game=!!sim.game;
   root.innerHTML=`<div class="sim">
-   <div class="top"><button class="back" aria-label="Πίσω">←</button><div class="t"><h2>${sim.title}</h2><small>${CLS[sim.cls][0]}${sim.sub?' · '+sim.sub:''}</small></div><div class="sp"></div><button class="back fs" aria-label="Πλήρης οθόνη" title="Πλήρης οθόνη (F)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    ${game||sim.activity?`<div class="mode" role="tablist" aria-label="Τρόπος"><button data-m="explore" class="on">Εξερεύνηση</button>${sim.activity?'<button data-m="act">Διερεύνηση</button>':''}${game?'<button data-m="game">Παιχνίδι ★</button>':''}</div>`:''}</div>
+   <div class="top"><button class="back" aria-label="Πίσω">←</button><div class="t"><h2>${sim.title}</h2><small>${CLS[sim.cls][0]}${sim.sub?' · '+sim.sub:''}</small></div><div class="sp"></div><button class="back sh" aria-label="Κοινοποίηση και QR" title="Κοινοποίηση και QR"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="back fs" aria-label="Πλήρης οθόνη" title="Πλήρης οθόνη (F)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    ${game||sim.activity||sim.exercises?`<div class="mode" role="tablist" aria-label="Τρόπος"><button data-m="explore" class="on">Εξερεύνηση</button>${sim.activity?'<button data-m="act">Διερεύνηση</button>':''}${sim.exercises?'<button data-m="ex">Ασκήσεις</button>':''}${game?'<button data-m="game">Παιχνίδι ★</button>':''}</div>`:''}</div>
    <div class="scene"><canvas></canvas><div class="ov hud"></div>${sim.overlay||''}
     <div class="ov game"><div class="lv" data-g="toggle" title="Σύμπτυξη"><span>▾ Επίπεδο <span data-g="lv">1</span></span><span class="stars" data-g="sc">★ 0</span></div><div class="goal" data-g="goal"></div><div class="tries" data-g="tries"></div><div class="acts" data-g="acts">${sim.gameActs||''}</div><div class="hint" data-g="hint">Θέλω βοήθεια</div><div class="hintTxt" data-g="hintTxt"></div></div>
     <div class="ov actbox" role="region" aria-label="Διερεύνηση" aria-live="polite"></div>
@@ -126,10 +169,10 @@ function mount(sim,root){
     set(k,v){S[k]=v;const el=root.querySelector(`[data-k="${k}"]`);if(el){el.value=v;paint(el);}
       const sg=root.querySelector(`[data-seg="${k}"]`);if(sg)sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
       const sw=root.querySelector(`[data-sw="${k}"]`);if(sw)sw.classList.toggle('on',!!v);},
-    out(k,t){const e=root.querySelector(`[data-r="${k}"]`);if(e)e.textContent=t;},
+    out(k,t){const e=root.querySelector(`[data-r="${k}"]`);if(e)e.textContent=api.hideAns&&sim.secret&&sim.secret.includes(k)?'?':t;},
     outO(k,t){const e=root.querySelector(`[data-o="${k}"]`);if(e)e.textContent=t;},
     disable(k,d){const el=root.querySelector(`[data-k="${k}"]`);if(el)el.disabled=d;const sg=root.querySelector(`[data-seg="${k}"]`);if(sg)sg.style.opacity=d?.4:1,sg.style.pointerEvents=d?'none':'';},
-    hud(rows){const h=rows.map(([k,v])=>`<b>${/\$/.test(k)?k:'$'+k+'$'}</b><span>${v}</span>`).join('');if(h!==api._hh){api._hh=h;$('.hud').innerHTML=h;}},
+    hud(rows){const h=rows.map(([k,v])=>`<b>${/\$/.test(k)?k:'$'+k+'$'}</b><span>${api.hideAns&&sim.secretHud&&sim.secretHud.includes(k)?'?':v}</span>`).join('');if(h!==api._hh){api._hh=h;$('.hud').innerHTML=h;}},
     tip(x,y,html){const t=$('.tip');if(!html){t.style.display='none';return;}t.innerHTML=html;t.style.left=x+'px';t.style.top=y+'px';t.style.display='block';},
     banner(a,b,ms=1500){const el=$('.banner');el.innerHTML=a+(b?`<small>${b}</small>`:'');el.classList.add('show');clearTimeout(api._bt);api._bt=setTimeout(()=>el.classList.remove('show'),ms);},
     coachOff(){const c=$('.coach');if(c)c.style.display='none';},
@@ -164,11 +207,11 @@ function mount(sim,root){
   const ac=new AbortController();api.signal=ac.signal;
   root.addEventListener('click',e=>{if(api.dead)return;const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='snd'){PL.mute=!PL.mute;b.classList.toggle('on',!PL.mute);return;}inst.act&&inst.act(a,b);},{signal:ac.signal});
-  $('.back').onclick=()=>go('home');
+  $('.back').onclick=()=>go('home');$('.sh').onclick=()=>openShare(sim,api);
   const fsBtn=$('.fs');if(!document.fullscreenEnabled)fsBtn.style.display='none';
   api.fullscreen=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else root.querySelector('.sim').requestFullscreen();}catch(e){}};fsBtn.onclick=api.fullscreen;
   $$('.mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;$$('.mode button').forEach(x=>x.classList.toggle('on',x===b));
-    const gm=S.mode==='game',am=S.mode==='act';$('.game').classList.toggle('show',gm);$('.actbox').classList.toggle('show',am);FX.clear();api.tip();inst.mode&&inst.mode(gm);if(gm){G.level=1;G.score=0;api.game.round();}
+    const gm=S.mode==='game',am=S.mode==='act',xm=S.mode==='ex';$('.game').classList.toggle('show',gm);$('.actbox').classList.toggle('show',am||xm);api.hideAns=false;XS.i=-1;if(inst.exMode)inst.exMode(xm);FX.clear();api.tip();inst.mode&&inst.mode(gm);if(xm){api.coachOff();xRender();}if(gm){G.level=1;G.score=0;api.game.round();}
     if(am){api.coachOff();if(ACT.i>=sim.activity.length){ACT.i=0;ACT.ans={};ACT.perm={};}enterStep();}});
   /* ---------- Διερεύνηση (guided inquiry) ---------- */
   const ACT={i:0,ans:{},ok:false,t:0};api.ACT=ACT;
@@ -195,10 +238,53 @@ function mount(sim,root){
   api.actTick=dt=>{if(S.mode!=='act'||api.dead)return;const s=sim.activity[ACT.i];if(!s||s.kind!=='do'||ACT.ok)return;ACT.t+=dt;if(ACT.t<.3)return;ACT.t=0;
     let ok=false;try{ok=!!s.check(Object.assign({S},inst.probe?inst.probe():{}));}catch(e){}
     if(ok){ACT.ok=true;SFX.play('win');FX.confetti(api.W/2,api.H*.4);actRender();}};
+  /* ---------- Ασκήσεις βιβλίου ---------- */
+  const XS={i:-1,vals:{},st:{},tries:0,solved:false,shown:false},EXS=sim.exercises||[];
+  api.hideAns=false;api.xRefresh=()=>{if(XS.i>=0&&EXS[XS.i]&&EXS[XS.i].fault&&!XS.solved&&!XS.shown)xRender();};
+  const xDone=e=>store.get('ex-'+e.id,0);
+  const xNum=v=>{const t=String(v||'').replace(/−/g,'-').replace(',','.').replace(/[^0-9.\-eE+]/g,'');const n=parseFloat(t);return isFinite(n)?n:NaN;};
+  function xSetup(o,simo){inst.act&&inst.act('reset');if(simo&&inst.exSetup)inst.exSetup(simo);for(const k in o){api.set(k,o[k]);inst.change&&inst.change(k,o[k]);}inst.change&&inst.change('_x');}
+  function xUnlock(){if(!api.hideAns)return;api.hideAns=false;inst.change&&inst.change('_x');}
+  function xRender(){const box=$('.actbox');if(!box||!EXS.length)return;const min=box.classList.contains('min');
+    if(XS.i<0){const n=EXS.filter(xDone).length;
+      box.innerHTML=`<div class="ah" data-x="min"><span>▾ Ασκήσεις του βιβλίου</span><span class="tag do">${n}/${EXS.length}</span></div><div class="at">Λύσε την άσκηση <b>πρώτα στο χαρτί</b>. Μετά γράψε τα αποτελέσματα και δες την κίνηση για να ελέγξεις.</div>`+
+        EXS.map((e,i)=>`<button class="ch" data-xo="${i}">${xDone(e)?'✓ ':''}<b>${e.title}</b><br><small>${e.sec}</small></button>`).join('');return;}
+    const e=EXS[XS.i];let h=`<div class="ah" data-x="min"><span>▾ ${e.title}</span><span class="tag predict">${e.fault?'Μετρήσεις: '+(inst.measCount?inst.measCount():0):(XS.i+1)+'/'+EXS.length}</span></div><div class="at">${e.text}</div>`;
+    if(e.fault){const F=e.fault,els=[...new Set(e.setup.topo.replace(/-/g,'').split('').map(Number))],mc=inst.measCount?inst.measCount():0;
+      h+=`<div class="xq"><span>Μετρήσεις που έκανες: <b>${mc}</b> · Πάτα πάνω σε ένα στοιχείο για να μετρήσεις $V$ και $I$.</span></div>`;
+      h+=`<div class="xq"><span>Ποιο στοιχείο είναι χαλασμένο;</span><span class="xpick">`+els.map(i=>`<button data-xp="${i}" class="${XS.pick===i?'on':''}" ${XS.solved||XS.shown?'disabled':''}>$R_${i+1}$</button>`).join('')+`</span></div>`;
+      h+=`<div class="xq"><span>Τι βλάβη έχει;</span><span class="xpick"><button data-xt="open" class="${XS.ft==='open'?'on':''}" ${XS.solved||XS.shown?'disabled':''}>Διακοπή (ανοιχτό)</button><button data-xt="short" class="${XS.ft==='short'?'on':''}" ${XS.solved||XS.shown?'disabled':''}>Βραχυκύκλωμα</button></span></div>`;}
+    else h+=e.ask.map((q,j)=>{const st=XS.st[j]||'';return`<label class="xq"><span>${q.label}</span><span class="xi"><input inputmode="decimal" autocomplete="off" data-xi="${j}" class="${st}" value="${(XS.vals[j]??'').toString().replace(/"/g,'')}" ${st==='ok'||XS.shown?'disabled':''} aria-label="${q.label.replace(/\$/g,'')}"><em>${q.unit||''}</em><i class="xm ${st}"></i></span></label>`;}).join('');
+    if(XS.solved)h+=`<div class="fb ok">Σωστά! ${e.fault?'Βρήκες τη βλάβη με '+(inst.measCount?inst.measCount():0)+' μετρήσεις'+((inst.measCount?inst.measCount():0)<=e.fault.par?' (εξαιρετικά!).':'.'):'Έλυσες την άσκηση.'}${e.after?' '+e.after:''}</div>`;
+    else if(XS.msg)h+=`<div class="fb no">${XS.msg}</div>`;
+    if(XS.shown)h+=`<div class="fb info"><b>Λύση</b><br>${e.sol}${e.after?'<br><br>'+e.after:''}</div>`;
+    h+=`<div class="acts">`+(XS.solved||XS.shown?'':'<button data-x="check">Έλεγχος</button>')+(XS.solved||XS.shown?'<button data-x="watch">▶ Δες την κίνηση</button>':'')+`</div>`;
+    if(!XS.solved&&!XS.shown){h+=`<div class="hint" data-x="hint">Βοήθεια</div><div class="hintTxt">${e.hint}</div>`;if(XS.tries>=2)h+=`<div class="hint" data-x="sol">Δείξε μου τη λύση</div>`;}
+    h+=`<div class="hint" data-x="list">← Όλες οι ασκήσεις</div>`;box.innerHTML=h;if(min)box.classList.add('min');}
+  function xOpen(i){const e=EXS[i];XS.pick=null;XS.ft=null;XS.i=i;XS.vals={};XS.st={};XS.tries=0;XS.solved=false;XS.shown=false;XS.msg='';api.hideAns=true;xSetup(e.setup,e.sim);xRender();$('.actbox').classList.remove('min');}
+  function xCheck(){const e=EXS[XS.i];let all=true;XS.msg='';
+    if(e.fault){all=XS.pick===e.fault.bad&&XS.ft===e.fault.type;if(XS.pick==null||!XS.ft){XS.msg='Διάλεξε στοιχείο και είδος βλάβης.';xRender();return;}}else
+    e.ask.forEach((q,j)=>{if(XS.st[j]==='ok')return;const v=xNum(XS.vals[j]),tol=q.tol??.03,okv=isFinite(v)&&Math.abs(v-q.ans)<=Math.max(Math.abs(q.ans)*tol,.011);XS.st[j]=okv?'ok':'no';if(!okv)all=false;});
+    XS.tries++;
+    if(all){XS.solved=true;store.set('ex-'+e.id,1);SFX.play('win');FX.confetti(api.W/2,api.H*.4);xUnlock();}
+    else{SFX.play('miss');XS.msg=e.fault?(XS.pick!==e.fault.bad?'Όχι αυτό το στοιχείο. Μέτρησε ξανά την τάση και το ρεύμα.':'Σωστό στοιχείο, αλλά άλλο είδος βλάβης. Σκέψου τι δείχνει η μέτρηση.'):XS.tries>=2?'Κάτι δεν βγαίνει ακόμα. Δες τη βοήθεια ή ξαναδές τις μονάδες και τα πρόσημα.':'Όχι ακόμα. Ξαναελέγξε τους υπολογισμούς σου.';}
+    xRender();}
+  function xWatch(){const e=EXS[XS.i];xSetup(Object.assign({},e.setup,e.watch||{}),e.sim);if(e.go!=='none')inst.act&&inst.act(e.go||'play');}
+  $('.actbox').addEventListener('click',ev=>{const o=ev.target.closest('[data-xo]'),a=ev.target.closest('[data-x]'),xp=ev.target.closest('[data-xp]'),xt=ev.target.closest('[data-xt]');
+    if(xp){XS.pick=+xp.dataset.xp;XS.msg='';xRender();return;}if(xt){XS.ft=xt.dataset.xt;XS.msg='';xRender();return;}
+    if(o){xOpen(+o.dataset.xo);return;}if(!a)return;const k=a.dataset.x;
+    if(k==='min'){$('.actbox').classList.toggle('min');return;}
+    if(k==='list'){XS.i=-1;api.hideAns=false;inst.change&&inst.change('_x');xRender();return;}
+    if(k==='hint'){const t=a.nextElementSibling;if(t)t.style.display=t.style.display==='block'?'none':'block';return;}
+    if(k==='check'){xCheck();return;}
+    if(k==='sol'){XS.shown=true;xUnlock();xRender();return;}
+    if(k==='watch')xWatch();});
+  $('.actbox').addEventListener('input',ev=>{const i=ev.target.closest('[data-xi]');if(i){XS.vals[i.dataset.xi]=i.value;}});
+  $('.actbox').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.closest('[data-xi]')){ev.preventDefault();xCheck();}});
   /* pointer */
   let drag=null;
   const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
-  cv.addEventListener('pointerdown',e=>{const p=pos(e);if(innerWidth<700&&api.isGame())$('.game').classList.add('min');if(innerWidth<700&&S.mode==='act')$('.actbox').classList.add('min');const k=inst.hit&&inst.hit(p);
+  cv.addEventListener('pointerdown',e=>{const p=pos(e);if(innerWidth<700&&api.isGame())$('.game').classList.add('min');if(innerWidth<700&&(S.mode==='act'||S.mode==='ex'))$('.actbox').classList.add('min');const k=inst.hit&&inst.hit(p);
     if(k){cv.setPointerCapture(e.pointerId);drag={k,x0:p.x,y0:p.y,moved:false};api.tip();inst.down&&inst.down(k,p,drag);api.coachOff();return;}
     inst.tap&&inst.tap(p);});
   cv.addEventListener('pointermove',e=>{const p=pos(e);if(!drag){const k=inst.hit&&inst.hit(p);cv.style.cursor=k?(inst.cursor?inst.cursor(k):'grab'):'default';return;}
@@ -210,7 +296,7 @@ function mount(sim,root){
   function resize(){const r=DPR(),b=cv.getBoundingClientRect();api.W=b.width;api.H=b.height;cv.width=Math.round(b.width*r);cv.height=Math.round(b.height*r);ctx.setTransform(r,0,0,r,0,0);
     $$('canvas.plot').forEach(p=>{const pb=p.getBoundingClientRect();p.width=Math.round(pb.width*r);p.height=Math.round(pb.height*r);});inst.resize&&inst.resize();}
   const ro=new ResizeObserver(resize);ro.observe(scene);ro.observe($('.panel'));
-  api._ro=ro;resize();render();
+  api._ro=ro;resize();render();setTimeout(()=>{if(!api.dead)applyQuery(sim,api,inst);},0);
   return{api,inst,frame(dt){api.dt=dt;const r=DPR();ctx.setTransform(r,0,0,r,0,0);api._pt=(api._pt||0)+dt;inst.frame(dt);FX.draw(ctx,dt);api.actTick&&api.actTick(dt);},destroy(){api.dead=true;ac.abort();ro.disconnect();inst.destroy&&inst.destroy();FX.clear();}};
 }
 
@@ -218,25 +304,26 @@ function mount(sim,root){
 function renderHome(f='all'){const g=document.getElementById('grid');g.innerHTML='';
   PL.sims.filter(s=>f==='all'||s.cls===f).forEach(s=>{const b=document.createElement('button');b.className='card';
     const best=store.get('best-'+s.id,0),actDone=store.get('act-'+s.id,0);
-    b.innerHTML=`<canvas class="art"></canvas>${best||actDone?`<span class="badge">${[best?'★ '+best:'',actDone?'✓ Διερεύνηση':''].filter(Boolean).join(' · ')}</span>`:s.isNew?'<span class="badge">Νέο</span>':''}<span class="tag" style="color:${CLS[s.cls][1]}">${CLS[s.cls][0]}</span><h3>${s.title}</h3><p>${s.desc}</p><div class="feat">${s.activity?'<span>Διερεύνηση</span>':''}${s.game?'<span>Παιχνίδι ★</span>':''}${s.has3d?'<span>3D</span>':''}</div>`;
+    b.innerHTML=`<canvas class="art"></canvas>${best||actDone?`<span class="badge">${[best?'★ '+best:'',actDone?'✓ Διερεύνηση':''].filter(Boolean).join(' · ')}</span>`:s.isNew?'<span class="badge">Νέο</span>':''}<span class="tag" style="color:${CLS[s.cls][1]}">${CLS[s.cls][0]}</span><h3>${s.title}</h3><p>${s.desc}</p><div class="feat">${s.activity?'<span>Διερεύνηση</span>':''}${s.exercises?'<span>Ασκήσεις</span>':''}${s.game?'<span>Παιχνίδι ★</span>':''}${s.has3d?'<span>3D</span>':''}</div>`;
     b.onclick=()=>go(s.id);g.appendChild(b);
     requestAnimationFrame(()=>{const cv=b.querySelector('canvas'),r=DPR(),w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;const c=cv.getContext('2d');c.scale(r,r);
       const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a1a5e');gr.addColorStop(1,'#160f35');c.fillStyle=gr;c.beginPath();c.roundRect(0,0,w,h,12);c.fill();
       c.strokeStyle=c.fillStyle=CLS[s.cls][1];c.lineWidth=2.5;c.lineCap='round';c.lineJoin='round';try{s.art&&s.art(c,w,h,CLS[s.cls][1]);}catch(e){}});});}
 function go(id){const home=id==='home'||!PL.sims.find(s=>s.id===id);
-  if(location.hash.slice(1)!==(home?'':id)){location.hash=home?'':id;return;}
+  if(hashId()!==(home?'':id)){location.hash=home?'':id;return;}
+  closeShare();
   if(PL.cur){PL.cur.destroy();PL.cur=null;}
   document.getElementById('home').classList.toggle('on',home);document.getElementById('simView').classList.toggle('on',!home);
   if(!home){const sim=PL.sims.find(s=>s.id===id);PL.cur=mount(sim,document.getElementById('simView'));try{document.querySelector('#simView .back').focus({preventScroll:true});}catch(e){}document.title=sim.title+' · PiM SIM';}
   else{document.title='PiM SIM · Physics in Motion';renderProg();const on=document.querySelector('.chip.on');renderHome(on?on.dataset.f:'all');}
   window.scrollTo(0,0);}
 let _lt=0;function _loop(ts){const dt=_lt?Math.min(.05,(ts-_lt)/1000):0;_lt=ts;if(PL.cur){try{PL.cur.frame(dt);}catch(e){console.error(e);}}requestAnimationFrame(_loop);}
-addEventListener('keydown',e=>{if(!PL.cur||e.target.closest&&e.target.closest('input,textarea'))return;const r=document.getElementById('simView');
+addEventListener('keydown',e=>{if(document.getElementById('shareDlg')){if(e.key==='Escape')closeShare();return;}if(!PL.cur||e.target.closest&&e.target.closest('input,textarea'))return;const r=document.getElementById('simView');
   const click=sel=>{const b=r.querySelector(sel);if(b){b.click();e.preventDefault();}};
   if(e.code==='Space')click('.bar [data-act=fire],.bar [data-act=play]');else if(e.key==='r'||e.key==='R'||e.key==='ρ')click('.bar [data-act=reset],.bar [data-act=clear],.bar [data-act=fix]');
   else if(e.key==='f'||e.key==='F'||e.key==='φ'){PL.cur.api.fullscreen();e.preventDefault();}else if(e.key==='Escape'&&!document.fullscreenElement)go('home');});
 function renderProg(){const el=document.getElementById('prog');if(!el)return;let stars=0,acts=0;PL.sims.forEach(s=>{stars+=store.get('best-'+s.id,0);acts+=store.get('act-'+s.id,0)?1:0;});
-  const n=PL.sims.filter(s=>s.activity).length;el.innerHTML=stars||acts?`<div><b>★ ${stars}</b>αστέρια</div><div><b>${acts}/${n}</b>Διερευνήσεις</div>`:'';}
+  const n=PL.sims.filter(s=>s.activity).length;let ex=0,exn=0;PL.sims.forEach(s=>(s.exercises||[]).forEach(e=>{exn++;if(store.get('ex-'+e.id,0))ex++;}));el.innerHTML=stars||acts||ex?`<div><b>★ ${stars}</b>αστέρια</div><div><b>${acts}/${n}</b>Διερευνήσεις</div>${exn?`<div><b>${ex}/${exn}</b>Ασκήσεις</div>`:''}`:'';}
 function hero(){const cv=document.getElementById('heroCv');if(!cv)return;const c=cv.getContext('2d');let W=0,H=0,shots=[],t0=0,stars=[];
   const COL=['#ff5fae','#ffb547','#b9a8ff','#36e2c4'];
   function size(){const r=DPR(),b=cv.getBoundingClientRect();W=b.width;H=b.height;cv.width=W*r;cv.height=H*r;c.setTransform(r,0,0,r,0,0);stars=[...Array(70)].map(()=>[Math.random()*W,Math.random()*H*.75,Math.random()*1.3+.3,Math.random()*6]);}
@@ -265,8 +352,8 @@ function hero(){const cv=document.getElementById('heroCv');if(!cv)return;const c
     }
     requestAnimationFrame(frame);}
   if(!RM())requestAnimationFrame(frame);else{size();acc=0;spawn();shots[0].t=1;requestAnimationFrame(t=>{last=0;frame(t);});}}
-function boot(){const order=['circuits','meeting','inclined','projectile','circular','loop','damped','forced'];PL.sims.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+function boot(){const order=['circuits','meeting','inclined','projectile','circular','loop','damped','forced','collisions','interference'];PL.sims.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
   PL.sims.forEach(x=>{x.has3d=/data-act="view"/.test(x.bar||'');});
   renderHome();renderProg();hero();document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.scroll).scrollIntoView({behavior:RM()?'auto':'smooth'}));
   document.getElementById('chips').onclick=e=>{const t=e.target.closest('.chip');if(!t)return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===t));renderHome(t.dataset.f);};
-  addEventListener('hashchange',()=>go(location.hash.slice(1)||'home'));go(location.hash.slice(1)||'home');requestAnimationFrame(_loop);}
+  addEventListener('hashchange',()=>go(hashId()||'home'));go(hashId()||'home');requestAnimationFrame(_loop);}

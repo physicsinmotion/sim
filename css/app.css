@@ -261,3 +261,38 @@ canvas.plot{width:100%;height:180px;display:block}
 .tx .tv{position:relative;display:inline-block}
 .tx .tv::after{content:"→";position:absolute;left:0;right:0;top:-.72em;font-size:.7em;text-align:center;font-style:normal}
 .theory .tx,.actbox .tx,.game .tx{font-size:1.12em}
+
+/* ---------- κοινοποίηση / QR ---------- */
+.dlg{position:fixed;inset:0;z-index:100;background:rgba(8,5,24,.74);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.dlgb{position:relative;width:min(430px,100%);max-height:100%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px 18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.dlgb h3{margin:0 40px 6px 0;font-size:20px}
+.dlgb p{margin:0 0 14px;color:var(--mute);font-size:14px;line-height:1.5}
+.dlgb .x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:15px;cursor:pointer}
+.dlgb .lbl{font-size:12px;color:var(--mute);margin:4px 0 6px}
+.dlgb .tog{margin:12px 0 0}
+.dlgb canvas.qr{display:block;margin:16px auto;width:min(230px,62vw);height:auto;aspect-ratio:1;border-radius:12px;image-rendering:pixelated;background:#fff}
+.dlgb .lnk{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#120c2e;color:var(--text);font:12px/1.4 ui-monospace,Menlo,monospace}
+.dlgb .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dlgb .acts button{flex:1 1 auto;padding:11px 14px;border-radius:12px;border:0;background:var(--acc);color:#140733;font:800 14px Inter,system-ui,sans-serif;cursor:pointer}
+.dlgb .acts button.alt{background:transparent;border:1px solid var(--line);color:var(--text)}
+.dlg.big .dlgb{width:min(96vw,96vh);display:flex;flex-direction:column;align-items:center}
+.dlg.big canvas.qr{width:min(64vh,84vw);margin:6px auto}
+.dlg.big .dlgb>p,.dlg.big .lbl,.dlg.big [data-dm],.dlg.big .tog,.dlg.big .lnk,.dlg.big .acts button:not([data-s=big]){display:none}
+.dlg.big .acts{justify-content:center;margin-top:6px}.dlg.big .acts button{flex:0 0 auto}
+
+/* ---------- Ασκήσεις βιβλίου ---------- */
+.actbox .xq{display:block;margin:10px 0}
+.actbox .xq>span:first-child{display:block;font-size:13.5px;font-weight:700;margin-bottom:5px}
+.actbox .xi{display:flex;align-items:center;gap:8px}
+.actbox .xi input{width:120px;min-height:42px;box-sizing:border-box;padding:8px 11px;border:2px solid #d9def2;border-radius:10px;font:700 16px Inter,system-ui,sans-serif;color:#16204a;background:#fff}
+.actbox .xi input:focus-visible{outline:2px solid #7c3aed;outline-offset:1px;border-color:#7c3aed}
+.actbox .xi input.ok{border-color:#16a34a;background:#ecfdf3}.actbox .xi input.no{border-color:#dc2626;background:#fef2f2}
+.actbox .xi em{font-style:normal;font-weight:700;color:#5b6795;font-size:14px}
+.actbox .xm{font-style:normal;font-weight:800;font-size:17px}.actbox .xm.ok:after{content:'✓';color:#16a34a}.actbox .xm.no:after{content:'✗';color:#dc2626}
+.actbox.min .xq,.actbox.min .fb{display:none!important}
+
+.actbox .xpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.actbox .xpick button{min-height:42px;padding:8px 14px;border:2px solid #d9def2;border-radius:10px;background:#fff;font:700 14px Inter,system-ui,sans-serif;color:#16204a;cursor:pointer}
+.actbox .xpick button.on{border-color:#7c3aed;background:#f1eaff}
+.actbox .xpick button:disabled{opacity:.6;cursor:default}
+.actbox .xpick button:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}

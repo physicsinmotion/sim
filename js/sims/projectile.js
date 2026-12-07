@@ -1,5 +1,5 @@
 /* ============ Οριζόντια Βολή ============ */
-reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθεση κινήσεων',game:true,
+reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθεση κινήσεων',game:true,secret:['T','R','U','A'],
  desc:'Ρίξε με κανόνι από γκρεμό σε Γη, Άρη ή Σελήνη. Πέτυχε τον στόχο.',
  art(c,w,h,col){c.globalAlpha=.3;c.fillRect(18,34,30,h-34);c.globalAlpha=1;c.setLineDash([3,6]);c.beginPath();c.moveTo(48,36);for(let x=0;x<=1;x+=.02)c.lineTo(48+x*(w-90),36+x*x*(h-52));c.stroke();c.setLineDash([]);
    c.beginPath();c.arc(48+.55*(w-90),36+.3*(h-52),7,0,7);c.fill();c.fillStyle='#ff4d4d';c.beginPath();c.ellipse(w-40,h-14,14,4,0,0,7);c.fill();},
@@ -49,7 +49,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
   function results(){const s=last();if(!s||!s.landed){if(!s)['T','R','U','A'].forEach(k=>api.out(k,'–'));return;}const uy=s.g*s.tf;
     api.out('T',fmt(s.tf,2)+' s');api.out('R',fmt(s.R)+' m');api.out('U',fmt(Math.hypot(s.u0,uy))+' m/s');api.out('A',fmt(Math.atan2(uy,s.u0)*180/Math.PI)+'°');}
 
-  function draw(dt){const W=api.W,H=api.H,P=PLAN[S.g],c=ctx;
+  function draw(dt){const W=api.W,H=api.H,P=PLAN[S.g]||PLAN['9.81'],c=ctx;
     let wx=Math.max(14,target.x+4,S.u0*tf(S.h,S.g)+3),wy=Math.max(12,S.h+4);shots.forEach(s=>{wx=Math.max(wx,s.R+3);wy=Math.max(wy,s.h+4);});
     ox=clamp(W*.16,70,130);gy=H-Math.max(96,H*.14);const scT=Math.min((W-ox-24)/wx,(gy-(H<560?125:80))/wy,40);const dr=api.dragging();sc+=(scT-sc)*(dr&&dr.k!=='cannon'?.25:.08);
     sky(c,W,gy,P.sky[0],P.sky[1]);
@@ -101,7 +101,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
     o.series=[{pts:full,col:'rgba(124,156,255,.25)',w:2},{pts,col:s.col,dot:1}];api.plot('plot',o);}
   function newRound(){const h=2+Math.floor(Math.random()*36),need=Math.round((4+Math.random()*18)*2)/2;shots=[];results();
     tol=Math.max(.5,1.3-.1*(api.G.level-1));api.set('h',h);target.x=Math.round(need*tf(h,S.g)*10)/10;
-    api.game.goal(`Πέτυχε τον στόχο στα <b>${fmt(target.x)} m</b> από ύψος <b>${h} m</b> (στη ${PLAN[S.g].name}). Άλλαξε μόνο το $u_0$.`,`$t = \\sqrt{2h/g}$ = ${fmt(tf(h,S.g),2)} s<br>$u_0 = x/t$ = ;`);}
+    api.game.goal(`Πέτυχε τον στόχο στα <b>${fmt(target.x)} m</b> από ύψος <b>${h} m</b> (στη ${(PLAN[S.g]||PLAN['9.81']).name}). Άλλαξε μόνο το $u_0$.`,`$t = \\sqrt{2h/g}$ = ${fmt(tf(h,S.g),2)} s<br>$u_0 = x/t$ = ;`);}
   /* =================== 3D VIEW =================== */
   let V3=null,view='2d',cam='free';
   const bounds=()=>{let wx=Math.max(14,target.x+4,S.u0*tf(S.h,S.g)+3),wy=Math.max(12,S.h+4);shots.forEach(s=>{wx=Math.max(wx,s.R+3);wy=Math.max(wy,s.h+4);});return[wx,wy];};
@@ -215,8 +215,9 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
    probe:()=>({shots:LOG.slice()}),probeReset(){LOG=[];},
    frame(dt){if(!S.paused){const k=S.slow?.35:1;shots.forEach(s=>{if(!s.landed){s.t+=dt*k;if(s.t>=s.tf){s.t=s.tf;land(s);}}});}if(view==='3d'&&V3&&!V3.st.lost){V3.sync(S.paused?0:dt);V3.overlay();}else draw(S.paused?0:dt);api.tick()&&graph();},
    destroy(){if(V3)V3.st.dispose();},
-   act(a){if(a==='view'){setView(view==='3d'?'2d':'3d');return;}if(a.startsWith('cam-')){cam=a.slice(4);if(V3){if(cam==='side'){V3.st.theta=0;V3.st.phi=.04;}if(cam==='free'){V3.st.theta=-.55;V3.st.phi=.3;}}camBtns();return;}if(a==='zin'&&V3){V3.st.zoom=clamp(V3.st.zoom*.85,.3,2.5);return;}if(a==='zout'&&V3){V3.st.zoom=clamp(V3.st.zoom*1.18,.3,2.5);return;}if(a==='fire')fire();if(a==='clear'){shots=[];results();}if(a==='pause'){S.paused=!S.paused;api.btn('pause',null,S.paused);}if(a==='slow'){S.slow=!S.slow;api.btn('slow',null,S.slow);}},
-   change(k,v){if(k==='g'){api.outO('g',fmt(v,2)+' m/s²');shots=[];results();if(api.isGame())newRound();}},
+   act(a){if(a==='view'){setView(view==='3d'?'2d':'3d');return;}if(a.startsWith('cam-')){cam=a.slice(4);if(V3){if(cam==='side'){V3.st.theta=0;V3.st.phi=.04;}if(cam==='free'){V3.st.theta=-.55;V3.st.phi=.3;}}camBtns();return;}if(a==='zin'&&V3){V3.st.zoom=clamp(V3.st.zoom*.85,.3,2.5);return;}if(a==='zout'&&V3){V3.st.zoom=clamp(V3.st.zoom*1.18,.3,2.5);return;}if(a==='fire')fire();if(a==='reset'){shots=[];results();}if(a==='clear'){shots=[];results();}if(a==='pause'){S.paused=!S.paused;api.btn('pause',null,S.paused);}if(a==='slow'){S.slow=!S.slow;api.btn('slow',null,S.slow);}},
+   exMode(on){if(!on&&S.g===10)api.set('g',9.81);},
+   change(k,v){if(k==='_x'){results();return;}if(k==='g'){api.outO('g',fmt(v,2)+' m/s²');shots=[];results();if(api.isGame())newRound();}},
    mode(g){shots=[];results();api.disable('h',g);if(g){api.set('ghost',false);}else{tol=1;}},
    newRound,
    hit(p){if(view==='3d'&&V3)return V3.hit(p);const near=(x,y,d=24)=>Math.hypot(p.x-x,p.y-y)<d;

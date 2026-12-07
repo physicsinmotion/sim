@@ -1,5 +1,5 @@
 /* ============ Ομαλή Κυκλική Κίνηση ============ */
-reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'Κεντρομόλος',game:true,
+reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'Κεντρομόλος',game:true,secret:['u','w','f','a','F'],
  desc:'Σφαίρα σε νήμα πάνω σε πάγο. Κόψε το νήμα και δες πού φεύγει. Πέτυχε το καλάθι.',
  art(c,w,h,col){c.beginPath();c.arc(w/2,h/2,40,0,7);c.stroke();c.beginPath();c.moveTo(w/2,h/2);c.lineTo(w/2+40,h/2);c.stroke();c.beginPath();c.arc(w/2+40,h/2,8,0,7);c.fill();
    c.setLineDash([4,5]);c.beginPath();c.moveTo(w/2+40,h/2);c.lineTo(w/2+40,h/2-54);c.stroke();c.setLineDash([]);c.fillStyle='#ff6fa8';c.beginPath();c.arc(w/2+40,h/2-58,6,0,7);c.fill();},

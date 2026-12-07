@@ -1,5 +1,5 @@
 /* ============ Συνάντηση Δύο Σωμάτων ============ */
-reg({id:'meeting',cls:'a',title:'Συνάντηση Δύο Σωμάτων',sub:'ΕΟΚ και ΕΟΜΚ',game:true,
+reg({id:'meeting',cls:'a',title:'Συνάντηση Δύο Σωμάτων',sub:'ΕΟΚ και ΕΟΜΚ',game:true,secret:['tm','xm','uAm','uBm'],
  desc:'Δύο οχήματα στον ίδιο δρόμο. Πότε και πού θα συναντηθούν; Μάντεψε και έλεγξε.',
  art(c,w,h,col){c.fillStyle='#2b3360';c.fillRect(0,h*.55,w,h*.3);c.strokeStyle='#fff';c.setLineDash([10,10]);c.lineWidth=2;c.beginPath();c.moveTo(0,h*.7);c.lineTo(w,h*.7);c.stroke();c.setLineDash([]);
    c.fillStyle='#7c9cff';c.beginPath();c.roundRect(30,h*.5,48,18,6);c.fill();c.fillStyle='#ffb547';c.beginPath();c.roundRect(w-80,h*.66,48,18,6);c.fill();
