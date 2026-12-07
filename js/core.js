@@ -352,7 +352,7 @@ function hero(){const cv=document.getElementById('heroCv');if(!cv)return;const c
     }
     requestAnimationFrame(frame);}
   if(!RM())requestAnimationFrame(frame);else{size();acc=0;spawn();shots[0].t=1;requestAnimationFrame(t=>{last=0;frame(t);});}}
-function boot(){const order=['circuits','meeting','inclined','projectile','circular','loop','damped','forced','collisions','interference'];PL.sims.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+function boot(){const order=['circuits','meeting','inclined','projectile','circular','loop','damped','forced','collisions','interference','standing'];PL.sims.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
   PL.sims.forEach(x=>{x.has3d=/data-act="view"/.test(x.bar||'');});
   renderHome();renderProg();hero();document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.scroll).scrollIntoView({behavior:RM()?'auto':'smooth'}));
   document.getElementById('chips').onclick=e=>{const t=e.target.closest('.chip');if(!t)return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===t));renderHome(t.dataset.f);};

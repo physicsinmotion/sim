@@ -1,5 +1,5 @@
 /* ============ Εξαναγκασμένη Ταλάντωση ============ */
-reg({id:'forced',cls:'c',title:'Εξαναγκασμένη Ταλάντωση',sub:'Συντονισμός',game:true,
+reg({id:'forced',cls:'c',title:'Εξαναγκασμένη Ταλάντωση',sub:'Συντονισμός',game:true,secret:['f0','A','Am','st'],
  desc:'Ένας κινητήρας κουνάει το ελατήριο. Γύρνα τη συχνότητα και βρες τον συντονισμό.',
  art(c,w,h,col){c.beginPath();c.moveTo(16,h-18);for(let x=0;x<w-32;x++){const f=x/(w-32)*2;c.lineTo(16+x,h-18-80/Math.sqrt((1-f*f)**2+.06*f*f)/4.5);}c.stroke();
    c.setLineDash([4,4]);c.globalAlpha=.5;c.beginPath();c.moveTo(16+(w-32)/2,10);c.lineTo(16+(w-32)/2,h-10);c.stroke();c.setLineDash([]);c.globalAlpha=1;},
@@ -20,7 +20,7 @@ reg({id:'forced',cls:'c',title:'Εξαναγκασμένη Ταλάντωση',s
   let x=0,v=0,t=0,run=true,ph=0,hist=[],meas=[],win={max:0,t0:0,f:S.f},Am=0,target=null,sc=100,locked=false;
   const w0=()=>Math.sqrt(S.k/S.m),f0=()=>w0()/(2*Math.PI);
   const Ath=f=>{const w=2*Math.PI*f;return S.k*S.y0/S.m/Math.sqrt((w0()**2-w*w)**2+(S.b*w/S.m)**2);};
-  function vals(){const hide=api.isGame();api.out('f0',hide?'?':fmt(f0(),2)+' Hz');api.out('A',hide?'?':fmt(Ath(S.f),3)+' m');api.$('[data-f0]').textContent=hide?'Η ιδιοσυχνότητα είναι κρυφή. Βρες τη με πείραμα!':`$f_0$ = ${fmt(f0(),2)} Hz`;
+  function vals(){const hide=api.isGame()||api.hideAns;api.out('f0',hide?'?':fmt(f0(),2)+' Hz');api.out('A',hide?'?':fmt(Ath(S.f),3)+' m');api.$('[data-f0]').textContent=hide?'Η ιδιοσυχνότητα είναι κρυφή. Βρες τη με πείραμα!':`$f_0$ = ${fmt(f0(),2)} Hz`;
     const r=S.f/f0();api.out('st',hide?'–':Math.abs(r-1)<.05?'Συντονισμός!':r<1?'f < $f_0$':'f > $f_0$');}
   function scale(){const Amax=Math.max(Ath(f0()),Ath(S.f));sc=Math.min((api.H-230)/2/Math.min(Amax+S.y0,2.2),260);}
   function reset(){x=0;v=0;t=0;ph=0;hist=[];win={max:0,t0:0,f:S.f};Am=0;api.out('Am','–');run=true;api.btn('play',UI.ico.pause+' Παύση');scale();}
@@ -57,7 +57,7 @@ reg({id:'forced',cls:'c',title:'Εξαναγκασμένη Ταλάντωση',s
   function graph(){if(S.plot==='x'){const pts=hist.map(h=>[h[0],h[1]]),pe=hist.map(h=>[h[0],h[2]]);let a=S.y0;pts.forEach(p=>a=Math.max(a,Math.abs(p[1])));
       api.plot('plot',{xmin:Math.max(0,t-10),xmax:Math.max(10,t),ymin:-a*1.1,ymax:a*1.1,xl:'t (s)',yl:'x (m)',series:[{pts:pe,col:'rgba(255,181,71,.7)',w:1.6},{pts,col:'#ff6fa8',dot:1}]});return;}
     const fmax=4,curve=[];let amax=.05;for(let i=0;i<=200;i++){const f=.2+(fmax-.2)*i/200,A=Ath(f);curve.push([f,A]);amax=Math.max(amax,A);}meas.forEach(m=>amax=Math.max(amax,m[1]));
-    const g=api.isGame();api.plot('plot',{xmin:.2,xmax:fmax,ymin:0,ymax:amax*1.1,xl:'f (Hz)',yl:'A (m)',series:g?[]:[{pts:curve,col:'#a78bfa'}],
+    const g=api.isGame()||api.hideAns;api.plot('plot',{xmin:.2,xmax:fmax,ymin:0,ymax:amax*1.1,xl:'f (Hz)',yl:'A (m)',series:g?[]:[{pts:curve,col:'#a78bfa'}],
       marks:[...(S.meas?meas.map(m=>({x:m[0],y:m[1],col:'#ffb547',r:4})):[]),...(g?[]:[{x:S.f,y:Ath(S.f),col:'#ff6fa8',r:6}])],vlines:[{x:S.f,col:'#ff6fa8'},...(g?[]:[{x:f0(),col:'rgba(255,255,255,.5)',lab:'$f_0$'}])]});}
   function newRound(){meas=[];api.set('m',[.5,1,1.5,2,3][Math.random()*5|0]);api.set('k',Math.round((40+Math.random()*150)/5)*5);api.set('b',.6);api.set('y0',.1);
     const ff=f0();if(ff<.4||ff>3.6)return newRound();target={f0:ff,tol:Math.max(.025,.06-api.G.level*.006)};api.set('f',Math.round((ff*(Math.random()<.5?.5:1.6))*100)/100);reset();vals();locked=false;

@@ -6,7 +6,7 @@ function ceiling(c,x0,x1,y){c.fillStyle='#5b6795';c.fillRect(x0,y-14,x1-x0,14);c
 function weight(c,x,y,m,col='#3d5cff'){const w=46+m*8,h=28+m*5;const g=c.createLinearGradient(x-w/2,0,x+w/2,0);g.addColorStop(0,col);g.addColorStop(.5,'#fff');g.addColorStop(1,col);c.fillStyle=g;c.beginPath();c.roundRect(x-w/2,y,w,h,6);c.fill();c.strokeStyle='#16204a';c.lineWidth=2;c.stroke();
   c.fillStyle='#16204a';c.font='800 13px Inter,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(fmt(m,1)+' kg',x,y+h/2);c.beginPath();c.moveTo(x,y);c.lineTo(x,y-6);c.stroke();return h;}
 
-reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Απόσβεση',game:true,
+reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Απόσβεση',game:true,secret:['L','T','th','r','reg','E'],
  desc:'Τράβα το βαρίδι και άφησέ το σε αέρα, νερό, λάδι ή μέλι. Πόσο γρήγορα σβήνει;',
  art(c,w,h,col){c.beginPath();c.moveTo(16,h/2);for(let x=0;x<w-32;x++)c.lineTo(16+x,h/2-38*Math.exp(-x/90)*Math.cos(x/9));c.stroke();c.globalAlpha=.4;c.setLineDash([4,4]);c.beginPath();for(let x=0;x<w-32;x++)c.lineTo(16+x,h/2-38*Math.exp(-x/90));c.stroke();c.setLineDash([]);c.globalAlpha=1;},
  coach:'Τράβα το βαρίδι προς τα κάτω ή πάνω και άφησέ το! Άλλαξε το υγρό για να δεις πώς σβήνει η ταλάντωση.',
