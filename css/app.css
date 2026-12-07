@@ -346,3 +346,37 @@ canvas.plot{width:100%;height:180px;display:block}
   .mode button{padding:6px 4px;font-size:12px}
   .dtabs button{font-size:12px}
 }
+
+/* ---------- αρχική: αναζήτηση, ομάδες, υπο-φίλτρα ---------- */
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 12px;min-height:44px;margin:0 0 12px;color:var(--mute)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);font:inherit;font-size:15px;min-width:0}
+.search:focus-within{border-color:var(--acc)}
+.chips{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{flex:none;white-space:nowrap}
+.chips.sub{margin:-8px 0 14px}.chip.sm{padding:6px 12px;min-height:34px;font-size:13px}
+.grp{margin:0 0 18px}
+.gh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;margin:0 0 10px;border-bottom:1px solid var(--line);font-size:17px;color:var(--text)}
+.gh i{width:10px;height:10px;border-radius:50%;flex:none}.gh b{font-weight:800}.gh span{color:var(--mute);font-size:13px;flex:1}.gh em{font-style:normal;color:var(--mute);font-size:16px}
+button.gh:hover{background:rgba(255,255,255,.04)}
+.empty{color:var(--mute);padding:20px 4px}
+.famc{flex-direction:row;align-items:center;gap:14px}.famc>div{display:flex;flex-direction:column;gap:4px;min-width:0;align-self:stretch}
+.fi{width:60px;height:60px;flex:none;border-radius:15px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.famc.fc{background:linear-gradient(135deg,#2e1065,#7c3aed 45%,#f59e0b 85%,#fb7185)}
+@media (max-width:600px){
+  .grp .grid{grid-template-columns:1fr;gap:8px}
+  .grp .card{display:grid;grid-template-columns:96px 1fr;column-gap:12px;padding:8px;align-items:center}
+  .grp .card .art{grid-row:1/5;height:78px;margin:0}
+  .grp .card p{display:none}.grp .card .tag{font-size:11px}.grp .card h3{margin:1px 0 3px;font-size:15.5px}
+  .grp .card .badge{top:6px;right:8px}
+  .fam{grid-template-columns:1fr}
+}
+
+.grid[hidden]{display:none}
+
+.chip .sh{display:none}
+@media (max-width:700px){
+  #chips{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;justify-content:space-between;background:rgba(14,10,38,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);overflow:visible}
+  #chips .chip{flex:1;padding:8px 4px;min-height:44px;text-align:center;font-size:14px;border-radius:12px}
+  #chips .chip .lg{display:none}#chips .chip .sh{display:inline;font-size:16px;font-weight:800}
+  .home{padding-bottom:84px}
+  .chips.sub{margin:0 0 12px}
+}

@@ -320,21 +320,47 @@ function mount(sim,root){
 }
 
 /* ---------------- home + routing ---------------- */
-function renderHome(f='all'){const g=document.getElementById('grid');g.innerHTML='';
-  PL.sims.filter(s=>f==='all'||s.cls===f).forEach(s=>{const b=document.createElement('button');b.className='card';
-    const best=store.get('best-'+s.id,0),actDone=store.get('act-'+s.id,0);
-    b.innerHTML=`<canvas class="art"></canvas>${best||actDone?`<span class="badge">${[best?'★ '+best:'',actDone?'✓ Διερεύνηση':''].filter(Boolean).join(' · ')}</span>`:s.isNew?'<span class="badge">Νέο</span>':''}<span class="tag" style="color:${CLS[s.cls][1]}">${CLS[s.cls][0]}</span><h3>${s.title}</h3><p>${s.desc}</p><div class="feat">${s.activity?'<span>Διερεύνηση</span>':''}${s.exercises?'<span>Ασκήσεις</span>':''}${s.game?'<span>Παιχνίδι ★</span>':''}${s.has3d?'<span>3D</span>':''}</div>`;
-    b.onclick=()=>go(s.id);g.appendChild(b);
-    requestAnimationFrame(()=>{const cv=b.querySelector('canvas'),r=DPR(),w=cv.clientWidth,h=cv.clientHeight;cv.width=w*r;cv.height=h*r;const c=cv.getContext('2d');c.scale(r,r);
-      const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a1a5e');gr.addColorStop(1,'#160f35');c.fillStyle=gr;c.beginPath();c.roundRect(0,0,w,h,12);c.fill();
-      c.strokeStyle=c.fillStyle=CLS[s.cls][1];c.lineWidth=2.5;c.lineCap='round';c.lineJoin='round';try{s.art&&s.art(c,w,h,CLS[s.cls][1]);}catch(e){}});});}
+const TOPIC={circuits:'Ηλεκτρισμός',meeting:'Κινηματική',inclined:'Δυναμική',projectile:'Βολή',circular:'Κυκλική κίνηση',loop:'Κυκλική κίνηση',collisions:'Κρούσεις',oblique:'Κρούσεις',damped:'Ταλαντώσεις',forced:'Ταλαντώσεις',interference:'Κύματα',standing:'Κύματα',torque:'Στερεό σώμα',rotation:'Στερεό σώμα',angmom:'Στερεό σώμα'};
+const TORD=['Ηλεκτρισμός','Κινηματική','Δυναμική','Βολή','Κυκλική κίνηση','Κρούσεις','Ταλαντώσεις','Κύματα','Στερεό σώμα'];
+const HS={f:'all',t:'all',q:'',col:store.get('home-col',null)};
+function simCard(s){const b=document.createElement('button');b.className='card';
+  const best=store.get('best-'+s.id,0),actDone=store.get('act-'+s.id,0);
+  b.innerHTML=`<canvas class="art"></canvas>${best||actDone?`<span class="badge">${[best?'★ '+best:'',actDone?'✓ Διερεύνηση':''].filter(Boolean).join(' · ')}</span>`:s.isNew?'<span class="badge">Νέο</span>':''}<span class="tag" style="color:${CLS[s.cls][1]}">${CLS[s.cls][0]} · ${TOPIC[s.id]||''}</span><h3>${s.title}</h3><p>${s.desc}</p><div class="feat">${s.activity?'<span>Διερεύνηση</span>':''}${s.exercises?'<span>Ασκήσεις</span>':''}${s.game?'<span>Παιχνίδι ★</span>':''}${s.has3d?'<span>3D</span>':''}</div>`;
+  b.onclick=()=>go(s.id);
+  requestAnimationFrame(()=>{const cv=b.querySelector('canvas'),r=DPR(),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*r;cv.height=h*r;const c=cv.getContext('2d');c.scale(r,r);
+    const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2a1a5e');gr.addColorStop(1,'#160f35');c.fillStyle=gr;c.beginPath();c.roundRect(0,0,w,h,12);c.fill();
+    c.strokeStyle=c.fillStyle=CLS[s.cls][1];c.lineWidth=2.5;c.lineCap='round';c.lineJoin='round';try{s.art&&s.art(c,w,h,CLS[s.cls][1]);}catch(e){}});
+  return b;}
+function renderHome(f){if(f!==undefined&&f!==HS.f){HS.f=f;HS.t='all';}
+  const root=document.getElementById('grid'),tc=document.getElementById('tchips');root.innerHTML='';
+  const nz=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=nz(HS.q.trim()),last=store.get('last',null),lastSim=PL.sims.find(x=>x.id===last);
+  if(HS.col===null){const open=(lastSim&&lastSim.cls)||'c';HS.col={};['g','a','b','c'].forEach(k=>HS.col[k]=k!==open);}
+  /* υπο-φίλτρα θεμάτων */
+  const topics=[...new Set(PL.sims.filter(x=>x.cls===HS.f).map(x=>TOPIC[x.id]))].sort((a,b)=>TORD.indexOf(a)-TORD.indexOf(b));
+  if(HS.f!=='all'&&topics.length>1&&!q){tc.hidden=false;tc.innerHTML=[['all','Όλα']].concat(topics.map(t=>[t,t])).map(([v,l])=>`<button class="chip sm ${HS.t===v?'on':''}" data-t="${v}">${l}</button>`).join('');}else{tc.hidden=true;tc.innerHTML='';}
+  const hit=x=>q?(nz(x.title+' '+x.desc+' '+TOPIC[x.id]+' '+CLS[x.cls][0]).includes(q)):(HS.f==='all'||x.cls===HS.f)&&(HS.t==='all'||TOPIC[x.id]===HS.t);
+  const list=PL.sims.filter(hit);
+  const add=(title,sub,sims,opt={})=>{const sec=document.createElement('section');sec.className='grp';
+    const h=document.createElement(opt.col?'button':'div');h.className='gh';h.innerHTML=`${opt.color?`<i style="background:${opt.color}"></i>`:''}<b>${title}</b><span>${sub}</span>${opt.col?`<em>${opt.closed?'▸':'▾'}</em>`:''}`;sec.appendChild(h);
+    const g=document.createElement('div');g.className='grid';sims.forEach(x=>g.appendChild(simCard(x)));
+    if(opt.col){h.setAttribute('aria-expanded',!opt.closed);h.onclick=()=>{HS.col[opt.key]=!HS.col[opt.key];store.set('home-col',HS.col);renderHome();};if(opt.closed)g.hidden=true;}
+    sec.appendChild(g);root.appendChild(sec);};
+  const n=k=>k===1?'1 προσομοίωση':k+' προσομοιώσεις';
+  if(!list.length){root.innerHTML='<p class="empty">Δεν βρέθηκε προσομοίωση. Δοκίμασε άλλη λέξη.</p>';return;}
+  if(q){add('Αποτελέσματα',n(list.length),list);return;}
+  if(HS.f==='all'){
+    if(lastSim)add('Συνέχισε από εκεί που έμεινες','',[lastSim]);
+    ['g','a','b','c'].forEach(k=>{const l=list.filter(x=>x.cls===k).sort((x,y)=>TORD.indexOf(TOPIC[x.id])-TORD.indexOf(TOPIC[y.id]));if(l.length)add(CLS[k][0],n(l.length),l,{col:1,key:k,closed:!!HS.col[k],color:CLS[k][1]});});}
+  else{const ts=[...new Set(list.map(x=>TOPIC[x.id]))].sort((a,b)=>TORD.indexOf(a)-TORD.indexOf(b));
+    if(ts.length===1&&HS.t==='all'&&topics.length<2)add(CLS[HS.f][0],n(list.length),list,{color:CLS[HS.f][1]});
+    else ts.forEach(t=>add(t,n(list.filter(x=>TOPIC[x.id]===t).length),list.filter(x=>TOPIC[x.id]===t),{color:CLS[HS.f][1]}));}}
 function go(id){const home=id==='home'||!PL.sims.find(s=>s.id===id);
   if(hashId()!==(home?'':id)){location.hash=home?'':id;return;}
   closeShare();
   if(PL.cur){PL.cur.destroy();PL.cur=null;}
   document.getElementById('home').classList.toggle('on',home);document.getElementById('simView').classList.toggle('on',!home);
-  if(!home){const sim=PL.sims.find(s=>s.id===id);PL.cur=mount(sim,document.getElementById('simView'));try{document.querySelector('#simView .back').focus({preventScroll:true});}catch(e){}document.title=sim.title+' · PiM SIM';}
-  else{document.title='PiM SIM · Physics in Motion';renderProg();const on=document.querySelector('.chip.on');renderHome(on?on.dataset.f:'all');}
+  if(!home){const sim=PL.sims.find(s=>s.id===id);store.set('last',id);PL.cur=mount(sim,document.getElementById('simView'));try{document.querySelector('#simView .back').focus({preventScroll:true});}catch(e){}document.title=sim.title+' · PiM SIM';}
+  else{document.title='PiM SIM · Physics in Motion';renderProg();renderHome();}
   window.scrollTo(0,0);}
 let _lt=0;function _loop(ts){const dt=_lt?Math.min(.05,(ts-_lt)/1000):0;_lt=ts;if(PL.cur){try{PL.cur.frame(dt);}catch(e){console.error(e);}}requestAnimationFrame(_loop);}
 addEventListener('keydown',e=>{if(document.getElementById('shareDlg')){if(e.key==='Escape')closeShare();return;}if(!PL.cur||e.target.closest&&e.target.closest('input,textarea'))return;const r=document.getElementById('simView');
@@ -374,5 +400,8 @@ function hero(){const cv=document.getElementById('heroCv');if(!cv)return;const c
 function boot(){const order=['circuits','meeting','inclined','projectile','circular','loop','damped','forced','collisions','interference','standing','oblique','torque','rotation','angmom'];PL.sims.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
   PL.sims.forEach(x=>{x.has3d=/data-act="view"/.test(x.bar||'');});
   renderHome();renderProg();hero();document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.scroll).scrollIntoView({behavior:RM()?'auto':'smooth'}));
-  document.getElementById('chips').onclick=e=>{const t=e.target.closest('.chip');if(!t)return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===t));renderHome(t.dataset.f);};
+  if(matchMedia('(max-width:700px)').matches){const l=PL.sims.find(x=>x.id===store.get('last',null)),k=(l&&l.cls)||'c';HS.f=k;document.querySelectorAll('#chips .chip').forEach(x=>x.classList.toggle('on',x.dataset.f===k));}
+  document.getElementById('chips').onclick=e=>{const t=e.target.closest('.chip');if(!t)return;document.querySelectorAll('#chips .chip').forEach(x=>x.classList.toggle('on',x===t));renderHome(t.dataset.f);};
+  document.getElementById('tchips').onclick=e=>{const t=e.target.closest('.chip');if(!t)return;HS.t=t.dataset.t;renderHome();};
+  const qi=document.getElementById('q');qi.oninput=()=>{HS.q=qi.value;renderHome();};
   addEventListener('hashchange',()=>go(hashId()||'home'));go(hashId()||'home');requestAnimationFrame(_loop);}
