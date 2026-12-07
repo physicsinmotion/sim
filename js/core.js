@@ -209,7 +209,7 @@ function mount(sim,root){
     if(a==='snd'){PL.mute=!PL.mute;b.classList.toggle('on',!PL.mute);return;}inst.act&&inst.act(a,b);},{signal:ac.signal});
   $('.back').onclick=()=>go('home');$('.sh').onclick=()=>openShare(sim,api);
   const fsBtn=$('.fs');if(!document.fullscreenEnabled)fsBtn.style.display='none';
-  api.fullscreen=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else root.querySelector('.sim').requestFullscreen();}catch(e){}};fsBtn.onclick=api.fullscreen;
+  api.fullscreen=()=>{try{if(document.fullscreenElement){document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}else{const r=root.querySelector('.sim').requestFullscreen();if(r&&r.then&&matchMedia('(max-width:860px)').matches)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}}catch(e){}};fsBtn.onclick=api.fullscreen;
   $$('.mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;$$('.mode button').forEach(x=>x.classList.toggle('on',x===b));
     const gm=S.mode==='game',am=S.mode==='act',xm=S.mode==='ex';$('.game').classList.toggle('show',gm);$('.actbox').classList.toggle('show',am||xm);api.hideAns=false;XS.i=-1;if(inst.exMode)inst.exMode(xm);FX.clear();api.tip();inst.mode&&inst.mode(gm);if(xm){api.coachOff();xRender();}if(gm){G.level=1;G.score=0;api.game.round();}
     if(am){api.coachOff();if(ACT.i>=sim.activity.length){ACT.i=0;ACT.ans={};ACT.perm={};}enterStep();}});
@@ -296,6 +296,25 @@ function mount(sim,root){
   function resize(){const r=DPR(),b=cv.getBoundingClientRect();api.W=b.width;api.H=b.height;cv.width=Math.round(b.width*r);cv.height=Math.round(b.height*r);ctx.setTransform(r,0,0,r,0,0);
     $$('canvas.plot').forEach(p=>{const pb=p.getBoundingClientRect();p.width=Math.round(pb.width*r);p.height=Math.round(pb.height*r);});inst.resize&&inst.resize();}
   const ro=new ResizeObserver(resize);ro.observe(scene);ro.observe($('.panel'));
+  /* υπόδειξη: οριζόντια θέση για περισσότερο χώρο (μία φορά) */
+  (function rot(){if(!matchMedia('(max-width:600px) and (orientation:portrait)').matches||store.get('rot-hint',0))return;
+    const h=document.createElement('div');h.className='ov rothint';h.innerHTML='<span>↻ Γύρισε το κινητό οριζόντια για μεγαλύτερη οθόνη</span><button aria-label="Κλείσιμο">✕</button>';scene.appendChild(h);
+    const kill=()=>{h.remove();store.set('rot-hint',1);};h.querySelector('button').onclick=kill;setTimeout(kill,9000);})();
+  /* ντοκ καρτελών για κινητό: ομαδοποιεί τα πλαίσια σε Τιμές / Διάγραμμα / Αποτελέσματα / Θεωρία */
+  (function dock(){const P=$('.panel');if(!P)return;let lastPlot=null;
+    [...P.children].forEach(k=>{
+      if(k.classList.contains('sec')){const t=k.querySelector('canvas.plot')?'plot':k.querySelector('.res')?'res':k.classList.contains('theory')?'th':'set';k.dataset.tab=t;lastPlot=t==='plot'?k:null;}
+      else if(lastPlot&&k.querySelector('.dot')){lastPlot.appendChild(k);lastPlot=null;}
+      else{k.dataset.tab='set';lastPlot=null;}});
+    const names={set:'Τιμές',plot:'Γράφημα',res:'Αποτελ.',th:'Θεωρία'},have=Object.keys(names).filter(t=>P.querySelector(`[data-tab="${t}"]`));
+    if(have.length<2)return;
+    const bar=document.createElement('div');bar.className='dtabs';bar.setAttribute('role','tablist');
+    bar.innerHTML=have.map(t=>`<button data-t="${t}" role="tab">${names[t]}</button>`).join('');P.prepend(bar);P.dataset.t=have[0];
+    const paint=()=>bar.querySelectorAll('button').forEach(b=>{const on=b.dataset.t===P.dataset.t&&!P.classList.contains('col');b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+    bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+      if(P.dataset.t===t&&!P.classList.contains('col'))P.classList.add('col');else{P.classList.remove('col');P.dataset.t=t;}
+      paint();P.scrollTop=0;setTimeout(()=>{resize();if(inst.resize)inst.resize();},40);});
+    paint();})();
   api._ro=ro;resize();render();setTimeout(()=>{if(!api.dead)applyQuery(sim,api,inst);},0);
   return{api,inst,frame(dt){api.dt=dt;const r=DPR();ctx.setTransform(r,0,0,r,0,0);api._pt=(api._pt||0)+dt;inst.frame(dt);FX.draw(ctx,dt);api.actTick&&api.actTick(dt);},destroy(){api.dead=true;ac.abort();ro.disconnect();inst.destroy&&inst.destroy();FX.clear();}};
 }
@@ -352,7 +371,7 @@ function hero(){const cv=document.getElementById('heroCv');if(!cv)return;const c
     }
     requestAnimationFrame(frame);}
   if(!RM())requestAnimationFrame(frame);else{size();acc=0;spawn();shots[0].t=1;requestAnimationFrame(t=>{last=0;frame(t);});}}
-function boot(){const order=['circuits','meeting','inclined','projectile','circular','loop','damped','forced','collisions','interference','standing'];PL.sims.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+function boot(){const order=['circuits','meeting','inclined','projectile','circular','loop','damped','forced','collisions','interference','standing','oblique','torque','rotation','angmom'];PL.sims.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
   PL.sims.forEach(x=>{x.has3d=/data-act="view"/.test(x.bar||'');});
   renderHome();renderProg();hero();document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.scroll).scrollIntoView({behavior:RM()?'auto':'smooth'}));
   document.getElementById('chips').onclick=e=>{const t=e.target.closest('.chip');if(!t)return;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===t));renderHome(t.dataset.f);};
