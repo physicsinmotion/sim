@@ -3,7 +3,7 @@ reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'�
  desc:'Σφαίρα σε νήμα πάνω σε πάγο. Κόψε το νήμα και δες πού φεύγει. Πέτυχε το καλάθι.',
  art(c,w,h,col){c.beginPath();c.arc(w/2,h/2,40,0,7);c.stroke();c.beginPath();c.moveTo(w/2,h/2);c.lineTo(w/2+40,h/2);c.stroke();c.beginPath();c.arc(w/2+40,h/2,8,0,7);c.fill();
    c.setLineDash([4,5]);c.beginPath();c.moveTo(w/2+40,h/2);c.lineTo(w/2+40,h/2-54);c.stroke();c.setLineDash([]);c.fillStyle='#ff6fa8';c.beginPath();c.arc(w/2+40,h/2-58,6,0,7);c.fill();},
- coach:'Σύρε τη σφαίρα για να αλλάξεις την ακτίνα. Πάτα το ψαλίδι για να κόψεις το νήμα!',
+ simple:['R','T','R2'],coach:'Τι θα γίνει αν κόψεις το νήμα; Μάντεψε και πάτα το ψαλίδι!',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="cut" class="go">${UI.ico.scissors} Κόψε</button><button data-act="slow" title="Αργή κίνηση">½×</button>${K3.btn}`,
  overlay:K3.tool([['34','3/4'],['top','Από πάνω'],['low','Χαμηλά'],['follow','Πάνω στη σφαίρα']]),
  state:{R:2,T:2,m:1,dir:1,two:false,R2:1,T2:2,ph2:90,uv:true,av:true,Fv:false,trail:true,proj:false,plot:'x',slow:false},

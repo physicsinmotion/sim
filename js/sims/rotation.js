@@ -4,7 +4,7 @@ reg({id:'rotation',cls:'c',isNew:true,title:'Στροφική Κίνηση',sub:
  desc:'Δύναμη σε τροχό και κύλιση στο κεκλιμένο: στεφάνι, δίσκος και σφαίρα. Δες πώς η ροπή αδράνειας αλλάζει τα πάντα.',
  art(c,w,h,col){const y=h/2;c.lineWidth=3;c.strokeStyle=col;c.beginPath();c.arc(w*.34,y,24,0,7);c.stroke();c.beginPath();c.moveTo(w*.34,y);c.lineTo(w*.34+17,y-17);c.stroke();c.fillStyle='#ffb547';c.beginPath();c.arc(w*.34,y,3.5,0,7);c.fill();
    c.strokeStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(w*.54,y-24);c.lineTo(w*.92,y+26);c.stroke();c.strokeStyle='#ffb547';c.beginPath();c.arc(w*.7,y-4,11,0,7);c.stroke();c.beginPath();c.moveTo(w*.7,y-4);c.lineTo(w*.7+8,y-12);c.stroke();},
- coach:'Άλλαξε σχήμα, μάζα, ακτίνα και δύναμη. Στην κύλιση, δες ποιο σώμα φτάνει πρώτο και γιατί.',
+ simple:['m','R','F'],coach:'Ποιο σχήμα θα επιταχυνθεί πιο εύκολα με την ίδια δύναμη; Μάντεψε και πάτα ▶.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{sc:'spin',sh:'disc',m:4,R:.5,F:2,T:3,phi:30,s:4,slow:false,plot:'a'},

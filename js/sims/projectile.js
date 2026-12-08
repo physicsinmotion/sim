@@ -3,7 +3,7 @@ reg({id:'projectile',cls:'b',title:'Οριζόντια Βολή',sub:'Σύνθε
  desc:'Ρίξε με κανόνι από γκρεμό σε Γη, Άρη ή Σελήνη. Πέτυχε τον στόχο.',
  art(c,w,h,col){c.globalAlpha=.3;c.fillRect(18,34,30,h-34);c.globalAlpha=1;c.setLineDash([3,6]);c.beginPath();c.moveTo(48,36);for(let x=0;x<=1;x+=.02)c.lineTo(48+x*(w-90),36+x*x*(h-52));c.stroke();c.setLineDash([]);
    c.beginPath();c.arc(48+.55*(w-90),36+.3*(h-52),7,0,7);c.fill();c.fillStyle='#ff4d4d';c.beginPath();c.ellipse(w-40,h-14,14,4,0,0,7);c.fill();},
- coach:'Τράβα το κανόνι προς τα πίσω και άφησέ το για να ρίξεις. Σύρε τη λαβή ↕ του γκρεμού για να αλλάξεις το ύψος.',
+ simple:['u0','h'],coach:'Πού θα πέσει η μπάλα; Τράβα το κανόνι προς τα πίσω και άφησέ το.',
  bar:`<button data-act="clear" title="Καθαρισμός τροχιών">${UI.ico.trash}</button><button data-act="pause" title="Παύση">${UI.ico.pause}</button><button data-act="fire" class="go">Φωτιά!</button><button data-act="slow" title="Αργή κίνηση">½×</button><button data-act="view" title="2D / 3D">3D</button>`,
  overlay:'<div class="ov tool3" style="display:none"><button data-act="cam-free" class="on">Ελεύθερη</button><button data-act="cam-side">Πλάγια</button><button data-act="cam-follow">Ακολούθησε</button><button data-act="zin" aria-label="Μεγέθυνση">+</button><button data-act="zout" aria-label="Σμίκρυνση">−</button></div>',
  state:{h:20,u0:10,g:9.81,ball:0,slow:false,paused:false,vec:true,gv:false,dots:true,tape:false,ghost:false,plot:'yx'},

@@ -3,7 +3,7 @@ reg({id:'energy',cls:'a',isNew:true,title:'Διατήρηση Ενέργειας
  secret:['ub','d','Wf','Q','um','Eo'],
  desc:'Σώμα κατεβαίνει ράμπα και σταματά σε τραχύ δάπεδο, ή κινείται σε ταψί χωρίς τριβή. Δες τη μετατροπή δυναμικής σε κινητική ενέργεια και θερμότητα.',
  art(c,w,h,col){c.beginPath();c.moveTo(14,h*.2);c.lineTo(w*.45,h*.78);c.lineTo(w-14,h*.78);c.stroke();c.fillStyle='#ffb547';c.beginPath();c.arc(w*.22,h*.4,8,0,7);c.fill();c.globalAlpha=.4;c.fillStyle=col;c.fillRect(w*.7,h*.3,10,h*.3);c.fillRect(w*.8,h*.4,10,h*.2);c.globalAlpha=1;},
- coach:'Άφησε το σώμα και δες τις μπάρες ενέργειας. Στη ράμπα άλλαξε το ύψος και την τριβή και δες πού σταματά.',
+ simple:['h','mu','ang','hb','hm','m'],coach:'Πού θα σταματήσει το σώμα; Μάντεψε και άφησέ το.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{sc:'slide',m:2,h:3,ang:40,mu:.3,hb:2,hm:1,bars:true,slow:false,plot:'E'},

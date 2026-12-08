@@ -167,7 +167,7 @@ function mount(sim,root){
   const game=!!sim.game;
   root.innerHTML=`<div class="sim">
    <div class="top"><button class="back" aria-label="Πίσω">←</button><div class="t"><h2>${sim.title}</h2><small>${CLS[sim.cls][0]}${sim.sub?' · '+sim.sub:''}</small></div><div class="sp"></div><button class="back sh" aria-label="Κοινοποίηση και QR" title="Κοινοποίηση και QR"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="back fs" aria-label="Πλήρης οθόνη" title="Πλήρης οθόνη (F)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    ${game||sim.activity||sim.exercises?`<div class="mode" role="tablist" aria-label="Τρόπος"><button data-m="explore" class="on">Εξερεύνηση</button>${sim.activity?'<button data-m="act">Διερεύνηση</button>':''}${sim.exercises?'<button data-m="ex">Ασκήσεις</button>':''}${game?'<button data-m="game">Παιχνίδι ★</button>':''}</div>`:''}</div>
+    ${game||sim.activity||sim.exercises?`<div class="mode" role="tablist" aria-label="Τρόπος"><button data-m="explore" class="on">Εξερεύνηση</button><button data-try>Δοκίμασε ▸</button>${sim.activity?'<button data-m="act" class="sub">Διερεύνηση</button>':''}${sim.exercises?'<button data-m="ex" class="sub">Ασκήσεις</button>':''}${game?'<button data-m="game" class="sub">Παιχνίδι ★</button>':''}</div>`:''}</div>
    <div class="scene"><canvas></canvas><div class="ov hud"></div>${sim.overlay||''}
     <div class="ov game"><div class="lv" data-g="toggle" title="Σύμπτυξη"><span>▾ Επίπεδο <span data-g="lv">1</span></span><span class="stars" data-g="sc">★ 0</span></div><div class="goal" data-g="goal"></div><div class="tries" data-g="tries"></div><div class="acts" data-g="acts">${sim.gameActs||''}</div><div class="hint" data-g="hint">Θέλω βοήθεια</div><div class="hintTxt" data-g="hintTxt"></div></div>
     <div class="ov actbox" role="region" aria-label="Διερεύνηση" aria-live="polite"></div>
@@ -226,6 +226,31 @@ function mount(sim,root){
   $$('[data-sw]').forEach(sw=>{const k=sw.dataset.sw;S[k]??=sw.classList.contains('on');sw.classList.toggle('on',!!S[k]);
     sw.onclick=()=>{S[k]=!S[k];sw.classList.toggle('on',S[k]);SFX.play('click');inst.change&&inst.change(k,S[k]);};});
 
+
+  /* ===== Απλή προβολή: λίγα χειριστήρια, τα υπόλοιπα στο «Περισσότερα» ===== */
+  (function simple(){const P=$('.panel');if(!P)return;const N=sim.simpleN||3,keys=sim.simple||null;
+    const mq=matchMedia('(max-width:860px),(max-width:960px) and (orientation:landscape) and (max-height:520px)');
+    const tabbed=()=>P.classList.toggle('tabbed',mq.matches);tabbed();mq.addEventListener&&mq.addEventListener('change',tabbed);
+    if(store.get('all',0))P.classList.add('all');
+    const hid=el=>{for(let e=el;e&&e!==P;e=e.parentElement)if(e.style.display==='none')return true;return false;};
+    const btn=document.createElement('button');btn.className='morebtn';btn.dataset.tab='set';
+    const lab=()=>{btn.textContent=P.classList.contains('all')?'▴ Λιγότερα':'▾ Περισσότερα (γράφημα, θεωρία, ρυθμίσεις)';};lab();
+    btn.onclick=()=>{P.classList.toggle('all');store.set('all',P.classList.contains('all')?1:0);lab();SFX.play('click');setTimeout(()=>{resize();if(inst.resize)inst.resize();},40);};
+    let first=[...P.children].find(k=>k.dataset.tab&&k.dataset.tab!=='set');first?P.insertBefore(btn,first):P.appendChild(btn);
+    function run(){
+      const ex=S.mode==='explore'||!S.mode,ctls=[...P.querySelectorAll('.ctl')].filter(c=>c.querySelector('input[type=range]')),vis=ctls.filter(c=>!hid(c)&&!(ex&&c.querySelector('input[type=range]').disabled)),keyOf=c=>c.querySelector('input[type=range]').dataset.k;
+      let pri=[];if(keys)keys.forEach(k=>{const c=vis.find(x=>keyOf(x)===k);if(c&&pri.length<N&&!pri.includes(c))pri.push(c);});
+      if(!pri.length)pri=vis.slice(0,N);
+      if(!ex)pri=vis.slice();
+      ctls.forEach(c=>c.classList.toggle('adv',!pri.includes(c)));
+      P.querySelectorAll('.tog,p.note').forEach(e=>{if(!e.closest('.sec.theory'))e.classList.add('adv');});
+      const rows=[...P.querySelectorAll('.res>div')];let n=0;rows.forEach(r=>{const h=hid(r);if(!h&&n<2){r.classList.remove('advr');n++;}else r.classList.add('advr');});
+      P.querySelectorAll('.sec').forEach(sc=>{if(sc.querySelector('canvas.plot')||sc.classList.contains('theory')){sc.classList.add('adv2');return;}
+        if(sc.querySelector('.res'))return;
+        const kids=[...sc.children].filter(k=>k.tagName!=='H4');sc.classList.toggle('adv',kids.length>0&&kids.every(k=>k.classList.contains('adv')));});
+      let any=!!P.querySelector('.adv:not(.sec),.adv2,.advr');btn.style.display=any?'':'none';}
+    let q=0;const sched=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(run);};
+    new MutationObserver(sched).observe(P,{subtree:true,attributes:true,attributeFilter:['style','disabled']});P.addEventListener('click',sched);const md=$('.mode');md&&md.addEventListener('click',()=>{setTimeout(sched,30);setTimeout(sched,400);});run();api.simplify=run;})();
   /* ===== Κοινή εργαλειοθήκη: χρονόμετρο, γωνιόμετρο, μετροταινία, στιγμιότυπο ===== */
   const TBX=(()=>{const NS='http://www.w3.org/2000/svg',T={open:false};
     const box=document.createElement('div');box.className='tbx';scene.appendChild(box);
@@ -276,13 +301,15 @@ function mount(sim,root){
         if(k==='ss'){cv.toBlob(bl=>{if(!bl)return;const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='PiM-'+sim.id+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);api.banner('Στιγμιότυπο','Αποθηκεύτηκε η εικόνα.',1800);});}else show(k,!SHOW[k]);};tray.appendChild(b);});}
     T.toggle=()=>{T.open=!T.open;if(T.open)build();tray.style.display=T.open?'flex':'none';if(!T.open){['sw','pr','tp'].forEach(k=>show(k,false));}};
     tray.style.display='none';return T;})();
+  {let lt=0;root.addEventListener('input',e=>{if(e.target.type!=='range')return;const n=performance.now();if(n-lt<70)return;lt=n;SFX.play('tick');if(navigator.vibrate)navigator.vibrate(4);},{capture:true});}
   const ac=new AbortController();api.signal=ac.signal;
   root.addEventListener('click',e=>{if(api.dead)return;const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
     if(a==='snd'){PL.mute=!PL.mute;b.classList.toggle('on',!PL.mute);return;}if(a==='tools'){TBX.toggle();b.classList.toggle('on',TBX.open);SFX.play('click');return;}inst.act&&inst.act(a,b);},{signal:ac.signal});
   $('.back').onclick=()=>go('home');$('.sh').onclick=()=>openShare(sim,api);
   const fsBtn=$('.fs');if(!document.fullscreenEnabled)fsBtn.style.display='none';
   api.fullscreen=()=>{try{if(document.fullscreenElement){document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}else{const r=root.querySelector('.sim').requestFullscreen();if(r&&r.then&&matchMedia('(max-width:860px)').matches)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}}catch(e){}};fsBtn.onclick=api.fullscreen;
-  $$('.mode button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;$$('.mode button').forEach(x=>x.classList.toggle('on',x===b));
+  const tryB=$('[data-try]');if(tryB)tryB.onclick=()=>{SFX.play('click');const f=$('.mode .sub');f&&f.click();};
+  $$('.mode button[data-m]').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;$$('.mode button[data-m]').forEach(x=>x.classList.toggle('on',x===b));$('.mode').classList.toggle('tr',S.mode!=='explore');
     const gm=S.mode==='game',am=S.mode==='act',xm=S.mode==='ex';$('.game').classList.toggle('show',gm);$('.actbox').classList.toggle('show',am||xm);api.hideAns=false;XS.i=-1;if(inst.exMode)inst.exMode(xm);FX.clear();api.tip();inst.mode&&inst.mode(gm);if(xm){api.coachOff();xRender();}if(gm){G.level=1;G.score=0;api.game.round();}
     if(am){api.coachOff();if(ACT.i>=sim.activity.length){ACT.i=0;ACT.ans={};ACT.perm={};}enterStep();}});
   /* ---------- Διερεύνηση (guided inquiry) ---------- */

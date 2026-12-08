@@ -4,7 +4,7 @@ reg({id:'angmom',cls:'c',isNew:true,title:'Στροφορμή',sub:'Διατήρ
  desc:'Σκιέρ που μαζεύει τα χέρια και δίσκος που δέχεται ένα σώμα. Δες τη στροφορμή να διατηρείται και την ενέργεια να αλλάζει.',
  art(c,w,h,col){const y=h/2,x=w*.5;c.lineWidth=3;c.strokeStyle=col;c.fillStyle=col;c.beginPath();c.arc(x,y,12,0,7);c.fill();c.beginPath();c.moveTo(x-34,y);c.lineTo(x+34,y);c.stroke();c.fillStyle='#ffb547';c.beginPath();c.arc(x-34,y,8,0,7);c.fill();c.beginPath();c.arc(x+34,y,8,0,7);c.fill();
    c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2.5;c.beginPath();c.arc(x,y,48,-2.6,.3);c.stroke();c.beginPath();c.moveTo(x+48*Math.cos(.3),y+48*Math.sin(.3));c.lineTo(x+48*Math.cos(.3)-8,y+48*Math.sin(.3)-6);c.stroke();},
- coach:'Πάτα ▶: ο σκιέρ μαζεύει τα χέρια. Δες τι γίνεται με την ταχύτητα περιστροφής και τη στροφορμή.',
+ simple:['w1','r2','r1','wd','md','m'],coach:'Τι θα γίνει στην περιστροφή όταν ο σκιέρ μαζέψει τα χέρια; Μάντεψε και πάτα ▶.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{sc:'skater',I0:1,m:2,r1:1,r2:.5,w1:2,M:4,R:.5,rho:.5,md:1,wd:6,slow:false,plot:'w'},

@@ -4,7 +4,7 @@ reg({id:'inclined',cls:'a',title:'Κεκλιμένο Επίπεδο',sub:'Δυν
  art(c,w,h,col){c.globalAlpha=.25;c.beginPath();c.moveTo(20,h-16);c.lineTo(w-20,h-16);c.lineTo(w-20,24);c.closePath();c.fill();c.globalAlpha=1;c.stroke();
    const a=Math.atan2(h-40,w-40);c.save();c.translate(w*.58,h*.5);c.rotate(-a);c.fillStyle='#c8873a';c.fillRect(-16,-26,32,26);c.restore();
    c.save();c.translate(w*.58,h*.5);c.strokeStyle='#ff6fa8';c.beginPath();c.moveTo(0,-10);c.lineTo(0,30);c.stroke();c.restore();},
- coach:'Σύρε τη λαβή ↕ στην κορυφή για να αλλάξεις τη γωνία. Σύρε το κιβώτιο πάνω στην πλαγιά.',
+ simple:['th','mu','m'],coach:'Πότε θα αρχίσει να γλιστράει το κιβώτιο; Σήκωσε σιγά σιγά την πλαγιά.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="test">Δοκιμή</button>',
  state:{preset:0,th:25,mu:.15,m:5,F:0,phi:0,w:true,wc:false,N:true,T:true,Fv:true,net:false,uv:true,bars:true,plot:'ut',slow:false},

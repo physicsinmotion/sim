@@ -3,7 +3,7 @@ reg({id:'shm',cls:'c',isNew:true,title:'Απλή Αρμονική Ταλάντω
  secret:['w','T','f','umax','amax','E','D'],
  desc:'Σώμα σε ελατήριο και εκκρεμές. Άλλαξε πλάτος, μάζα και σταθερά και δες θέση, ταχύτητα, επιτάχυνση και ενέργεια.',
  art(c,w,h,col){c.beginPath();for(let x=0;x<w-30;x++)c.lineTo(15+x,h/2-30*Math.sin(x/12));c.stroke();c.globalAlpha=.45;c.beginPath();for(let x=0;x<w-30;x++)c.lineTo(15+x,h/2-30*Math.cos(x/12));c.setLineDash([4,4]);c.stroke();c.setLineDash([]);c.globalAlpha=1;},
- coach:'Τράβα το σώμα και άφησέ το. Δες πώς αλλάζουν $x$, $u$, $α$ και οι ενέργειες. Άλλαξε το πλάτος και τη μάζα και δες την περίοδο.',
+ simple:['A','k','m','L','th0'],coach:'Αν διπλασιάσεις τη μάζα, θα αλλάξει η περίοδος; Μάντεψε, τράβα το σώμα και άφησέ το.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{sc:'sp',m:1,k:50,A:.5,L:1,th0:8,ph:90,vec:true,slow:false,plot:'x'},

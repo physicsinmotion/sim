@@ -4,7 +4,7 @@ reg({id:'meeting',cls:'a',title:'Συνάντηση Δύο Σωμάτων',sub:'
  art(c,w,h,col){c.fillStyle='#2b3360';c.fillRect(0,h*.55,w,h*.3);c.strokeStyle='#fff';c.setLineDash([10,10]);c.lineWidth=2;c.beginPath();c.moveTo(0,h*.7);c.lineTo(w,h*.7);c.stroke();c.setLineDash([]);
    c.fillStyle='#7c9cff';c.beginPath();c.roundRect(30,h*.5,48,18,6);c.fill();c.fillStyle='#ffb547';c.beginPath();c.roundRect(w-80,h*.66,48,18,6);c.fill();
    c.strokeStyle=col;c.lineWidth=2.5;c.beginPath();c.moveTo(w/2,h*.2);c.lineTo(w/2,h*.48);c.stroke();c.fillStyle='#ff4d4d';c.beginPath();c.moveTo(w/2,h*.2);c.lineTo(w/2+18,h*.26);c.lineTo(w/2,h*.32);c.fill();},
- coach:'Σύρε τα οχήματα για να αλλάξεις την αρχική θέση. Σύρε τη μύτη του βέλους για να αλλάξεις την ταχύτητα.',
+ simple:['uA','aA','uB','aB'],coach:'Πού και πότε θα συναντηθούν τα οχήματα; Μάντεψε και πάτα ▶.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{preset:0,L:200,xA:20,uA:15,aA:1,xB:140,uB:-10,aB:0,vec:true,acc:false,pred:false,trail:true,plot:'xt',slow:false},

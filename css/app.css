@@ -407,3 +407,12 @@ button.gh:hover{background:rgba(255,255,255,.04)}
 .tbh{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;color:#c9c3ea;cursor:grab;padding:2px 0 6px;touch-action:none}.tbh b{cursor:pointer;padding:0 4px}
 .swd{font:800 28px/1.1 ui-monospace,Menlo,monospace;text-align:center;margin:2px 0 8px;letter-spacing:1px}
 .swb{display:flex;gap:6px}.swb button{flex:1;padding:8px;border-radius:9px;background:#3d6bff;font-weight:700;font-size:13px;color:#fff;min-height:36px}.swb button+button{background:rgba(255,255,255,.12)}
+
+/* απλή προβολή */
+.panel:not(.all) .adv{display:none!important}
+.panel:not(.all):not(.tabbed) .adv2,.panel:not(.all):not(.tabbed) .advr{display:none!important}
+.morebtn{padding:11px 12px;border-radius:12px;background:var(--bg2);border:1px dashed var(--line);color:var(--mute);font-weight:700;font-size:13px;min-height:42px;text-align:center}
+.panel.tabbed .morebtn{display:none}
+.panel.tabbed:not([data-t=set]) .morebtn{display:none!important}
+.panel.tabbed[data-t=set] .morebtn{display:block}
+.mode button.sub{display:none}.mode.tr button.sub{display:inline-block}.mode.tr [data-try]{display:none}

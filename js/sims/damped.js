@@ -9,7 +9,7 @@ function weight(c,x,y,m,col='#3d5cff'){const w=46+m*8,h=28+m*5;const g=c.createL
 reg({id:'damped',cls:'c',title:'Φθίνουσα Ταλάντωση',sub:'Απόσβεση',game:true,secret:['L','T','th','r','reg','E'],
  desc:'Τράβα το βαρίδι και άφησέ το σε αέρα, νερό, λάδι ή μέλι. Πόσο γρήγορα σβήνει;',
  art(c,w,h,col){c.beginPath();c.moveTo(16,h/2);for(let x=0;x<w-32;x++)c.lineTo(16+x,h/2-38*Math.exp(-x/90)*Math.cos(x/9));c.stroke();c.globalAlpha=.4;c.setLineDash([4,4]);c.beginPath();for(let x=0;x<w-32;x++)c.lineTo(16+x,h/2-38*Math.exp(-x/90));c.stroke();c.setLineDash([]);c.globalAlpha=1;},
- coach:'Τράβα το βαρίδι προς τα κάτω ή πάνω και άφησέ το! Άλλαξε το υγρό για να δεις πώς σβήνει η ταλάντωση.',
+ simple:['A0','m','k'],coach:'Πόσο θα κρατήσει η ταλάντωση; Τράβα το βαρίδι, άφησέ το και άλλαξε το υγρό.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>${K3.btn}`,
  overlay:K3.tool([['front','Μπροστά'],['34','3/4'],['top','Από ψηλά']]),
  gameActs:'<button data-act="check">Έλεγχος</button>',

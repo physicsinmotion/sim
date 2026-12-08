@@ -3,7 +3,7 @@ reg({id:'loop',cls:'b',title:'Κατακόρυφη Ανακύκλωση',sub:'Ε
  desc:'Σφαίρα σε νήμα σε κατακόρυφο κύκλο. Θα κάνει ανακύκλωση ή θα χαλαρώσει το νήμα;',
  art(c,w,h,col){c.beginPath();c.arc(w/2,h/2-6,42,0,7);c.setLineDash([4,5]);c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(w/2,h/2-6);c.lineTo(w/2-30,h/2-36);c.stroke();c.beginPath();c.arc(w/2-30,h/2-36,8,0,7);c.fill();
    c.fillStyle='#16204a';c.beginPath();c.arc(w/2,h/2-6,4,0,7);c.fill();},
- coach:'Ρύθμισε την ταχύτητα στο κάτω σημείο και πάτα Έναρξη. Χρειάζεται τουλάχιστον √(5gR) για ανακύκλωση.',
+ simple:['u0','R','m'],coach:'Θα περάσει το βαγόνι τον κύκλο ή θα πέσει; Μάντεψε και πάτα Έναρξη.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="cut" class="go">${UI.ico.scissors} Κόψε</button><button data-act="slow" title="Αργή κίνηση">½×</button>${K3.btn}`,
  overlay:K3.tool([['front','Μπροστά'],['34','3/4'],['follow','Δίπλα στη σφαίρα']]),
  state:{R:1.5,u0:9,m:1,uv:true,wv:true,Tv:true,trail:true,bars:true,plot:'T',slow:false},

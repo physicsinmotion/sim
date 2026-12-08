@@ -5,7 +5,7 @@ reg({id:'oblique',cls:'c',isNew:true,title:'Πλάγιες Κρούσεις',sub
  art(c,w,h,col){const y=h/2;c.lineWidth=2.5;c.fillStyle=col;c.beginPath();c.arc(w*.28,y,14,0,7);c.fill();c.fillStyle='#ffb547';c.beginPath();c.arc(w*.55,y-6,11,0,7);c.fill();
    const ar=(x1,y1,x2,y2,cc)=>{c.strokeStyle=cc;c.fillStyle=cc;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2+6*Math.cos(a),y2+6*Math.sin(a));c.lineTo(x2-4*Math.cos(a)+5*Math.sin(a),y2-4*Math.sin(a)-5*Math.cos(a));c.lineTo(x2-4*Math.cos(a)-5*Math.sin(a),y2-4*Math.sin(a)+5*Math.cos(a));c.fill();};
    ar(w*.55,y-6,w*.84,y-34,'#ffb547');ar(w*.28,y,w*.5,y+30,col);c.setLineDash([3,4]);c.strokeStyle='rgba(255,255,255,.4)';c.beginPath();c.moveTo(w*.08,y);c.lineTo(w*.3,y);c.stroke();c.setLineDash([]);},
- coach:'Διάλεξε ελαστική ή πλαστική κρούση, άλλαξε μάζες και γωνία και πάτα ▶. Δες πώς φεύγουν τα σώματα.',
+ simple:['fm','fe','ff','u1','ph','m1'],coach:'Προς τα πού θα φύγουν οι δύο μπάλες; Μάντεψε και πάτα ▶.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>`,
  state:{fm:1.5,fe:.9,ff:.15,fw:true,fp:false,fcm:false,sc:'el',m1:2,m2:2,u1:5,u2:3,ph:30,uv:true,pv:true,trail:true,slow:false,plot:'py'},
  panel:

@@ -3,7 +3,7 @@ reg({id:'forced',cls:'c',title:'Εξαναγκασμένη Ταλάντωση',s
  desc:'Ένας κινητήρας κουνάει το ελατήριο. Γύρνα τη συχνότητα και βρες τον συντονισμό.',
  art(c,w,h,col){c.beginPath();c.moveTo(16,h-18);for(let x=0;x<w-32;x++){const f=x/(w-32)*2;c.lineTo(16+x,h-18-80/Math.sqrt((1-f*f)**2+.06*f*f)/4.5);}c.stroke();
    c.setLineDash([4,4]);c.globalAlpha=.5;c.beginPath();c.moveTo(16+(w-32)/2,10);c.lineTo(16+(w-32)/2,h-10);c.stroke();c.setLineDash([]);c.globalAlpha=1;},
- coach:'Σύρε οριζόντια πάνω στον κινητήρα για να αλλάξεις τη συχνότητα. Όταν f ≈ $f_0$, το πλάτος γίνεται μέγιστο!',
+ simple:['f','b','k'],coach:'Πότε κουνιέται πιο πολύ το βαρίδι; Σύρε πάνω στον κινητήρα και ψάξε τη συχνότητα.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button><button data-act="fast" title="Γρήγορα">3×</button>${K3.btn}`,
  overlay:K3.tool([['front','Μπροστά'],['34','3/4']]),
  gameActs:'<button data-act="lock">Κλείδωμα συχνότητας</button>',

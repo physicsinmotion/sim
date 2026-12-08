@@ -4,13 +4,13 @@ reg({id:'newton',cls:'a',isNew:true,title:'Ελεύθερη Πτώση και Ν
  secret:['tf','uf','Sf','ac','st','uu','xx'],
  desc:'Άφησε δύο σώματα να πέσουν σε Γη, Σελήνη, Άρη ή Δία. Μετά σύρε ένα κιβώτιο με δύναμη και τριβή και δες την επιτάχυνση.',
  art(c,w,h,col){c.fillStyle=col;[[.28,.2],[.28,.42],[.28,.64]].forEach(([x,y])=>{c.globalAlpha=.4+y*.6;c.beginPath();c.arc(w*x,h*y,8,0,7);c.fill();});c.globalAlpha=1;c.fillRect(w*.52,h*.5,34,24);arrow(c,w*.52,h*.62,-34,0,'#ffb547');arrow(c,w*.52+34,h*.62,40,0,col);},
- coach:'Άφησε τα σώματα να πέσουν: ποιο φτάνει πρώτο; Μετά πήγαινε στον 2ο νόμο και βρες πότε το κιβώτιο ξεκινά.',
+ simple:['m1','m2','h','F','mu','m'],coach:'Ποιο πέφτει πρώτο, το βαρύ ή το ελαφρύ; Μάντεψε και άφησέ τα.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{sc:'fall',pl:'earth',h:20,m1:1,m2:5,m:5,F:20,mu:.2,vec:true,slow:false,plot:'a'},
  panel:
   UI.sec('Σκηνή','<div style="margin-bottom:12px">'+UI.seg('sc',[['fall','Ελεύθερη πτώση'],['push','2ος νόμος Newton']],'fall')+'</div>'+
-   UI.seg('pl',[['earth','Γη'],['moon','Σελήνη'],['mars','Άρης'],['jup','Δίας']],'earth')+'<div style="height:12px"></div>'+
+   '<div>'+UI.seg('pl',[['earth','Γη'],['moon','Σελήνη'],['mars','Άρης'],['jup','Δίας']],'earth')+'<div style="height:12px"></div></div>'+
    UI.range('h','Ύψος $h$',2,50,1,20,'m',0)+UI.range('m1','Μάζα σώματος 1',.5,10,.5,1,'kg',1)+UI.range('m2','Μάζα σώματος 2',.5,10,.5,5,'kg',1)+
    UI.range('m','Μάζα κιβωτίου $m$',1,10,1,5,'kg',0)+UI.range('F','Δύναμη $F$',0,60,.5,20,'N',1)+UI.range('mu','Συντελεστής τριβής $μ$',0,.6,.05,.2,'',2))+
   UI.sec('Εμφάνιση',UI.sw('vec','Δυνάμεις','#e53935',true))+

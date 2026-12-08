@@ -4,7 +4,7 @@ reg({id:'torque',cls:'c',isNew:true,title:'Ροπή και Ισορροπία',s
  desc:'Ράβδος στηρίζεται σε ένα σημείο. Κρέμασε σώματα, βρες τις ροπές και δες πότε ισορροπεί.',
  art(c,w,h,col){const y=h/2;c.lineWidth=4;c.strokeStyle=col;c.fillStyle=col;c.save();c.translate(w/2,y);c.rotate(-.12);c.beginPath();c.moveTo(-w*.38,0);c.lineTo(w*.38,0);c.stroke();c.fillStyle='#ffb547';c.fillRect(-w*.3,6,18,18);c.fillRect(w*.2,6,12,12);c.restore();
    c.fillStyle=col;c.beginPath();c.moveTo(w/2,y+2);c.lineTo(w/2-14,y+34);c.lineTo(w/2+14,y+34);c.closePath();c.fill();},
- coach:'Σύρε τα σώματα πάνω στη ράβδο ή άλλαξε τα sliders. Πάτα «Άφησε» για να δεις αν ισορροπεί.',
+ simple:['m1','a1','m2','a2'],simpleN:4,coach:'Θα ισορροπήσει η ράβδος; Μάντεψε, σύρε τα βάρη και πάτα «Άφησε».',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{M:2,p:2,m1:3,a1:.5,m2:1.5,a2:3,arms:true,fv:true,paused:false},

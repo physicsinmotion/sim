@@ -5,7 +5,7 @@ reg({id:'electro',cls:'b',isNew:true,title:'Ηλεκτρικά Φορτία: Cou
  desc:'Δύο φορτία έλκονται ή απωθούνται με δύναμη Coulomb. Δες επίσης το ηλεκτρικό πεδίο και τις δυναμικές γραμμές τους.',
  art(c,w,h,col){c.fillStyle='#e53935';c.beginPath();c.arc(w*.3,h/2,13,0,7);c.fill();c.fillStyle='#2f6bff';c.beginPath();c.arc(w*.7,h/2,13,0,7);c.fill();c.strokeStyle=col;c.lineWidth=2;
    [-26,-14,0,14,26].forEach(o=>{c.beginPath();c.moveTo(w*.3+12,h/2+o*.3);c.quadraticCurveTo(w/2,h/2+o*1.6,w*.7-12,h/2+o*.3);c.stroke();});},
- coach:'Σύρε το δεξί φορτίο για να αλλάξεις την απόσταση, ή άλλαξε τα φορτία. Στο «Πεδίο» σύρε το σημείο P.',
+ simple:['q1','q2','r'],coach:'Τι θα γίνει στη δύναμη αν διπλασιάσεις την απόσταση; Μάντεψε και σύρε το δεξί φορτίο.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{sc:'coul',q1:2,q2:-3,r:.3,qt:1,px:0,py:.4,lines:true,vec:true,plot:'F'},

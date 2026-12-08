@@ -4,7 +4,7 @@ reg({id:'interference',cls:'c',isNew:true,title:'Συμβολή Κυμάτων',
  desc:'Δύο πηγές στην επιφάνεια νερού. Βρες πού τα κύματα ενισχύονται και πού σβήνουν.',
  art(c,w,h,col){const y=h/2,x1=w*.32,x2=w*.68;c.lineWidth=2;for(let r=14;r<=62;r+=16){c.globalAlpha=.9-r/90;c.beginPath();c.arc(x1,y,r,0,7);c.stroke();c.beginPath();c.arc(x2,y,r,0,7);c.stroke();}
    c.globalAlpha=1;c.fillStyle=col;c.beginPath();c.arc(x1,y,6,0,7);c.arc(x2,y,6,0,7);c.fill();c.globalAlpha=.55;c.setLineDash([4,5]);c.beginPath();c.moveTo(w/2,8);c.lineTo(w/2,h-8);c.stroke();c.setLineDash([]);c.globalAlpha=1;},
- coach:'Σύρε το σημείο P στο νερό και δες το πλάτος του. Τράβα τις πηγές για να τις πλησιάσεις ή να τις απομακρύνεις.',
+ simple:['lam','d','f'],coach:'Πού το νερό ηρεμεί και πού κουνιέται πιο πολύ; Σύρε το σημείο P.',
  bar:`<button data-act="pause" title="Παύση">${UI.ico.pause}</button><button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{lam:2,f:1,d:6,hyp:true,rays:true,slow:false,paused:false},

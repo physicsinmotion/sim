@@ -4,7 +4,7 @@ reg({id:'circuits',cls:'g',title:'Ηλεκτρικά Κυκλώματα',sub:'Ν
  art(c,w,h,col){c.strokeRect(w/2-70,h/2-34,140,68);c.fillStyle='#151d3b';c.fillRect(w/2-80,h/2-12,20,24);c.beginPath();c.moveTo(w/2-78,h/2-6);c.lineTo(w/2-62,h/2-6);c.moveTo(w/2-74,h/2+4);c.lineTo(w/2-66,h/2+4);c.stroke();
    const g=c.createRadialGradient(w/2+10,h/2-34,2,w/2+10,h/2-34,34);g.addColorStop(0,'rgba(255,230,120,.9)');g.addColorStop(1,'rgba(255,230,120,0)');c.fillStyle=g;c.beginPath();c.arc(w/2+10,h/2-34,34,0,7);c.fill();
    c.fillStyle='#fff6c8';c.beginPath();c.arc(w/2+10,h/2-34,12,0,7);c.fill();c.stroke();},
- coach:'Σύρε οριζόντια πάνω σε μια λάμπα για να αλλάξεις την αντίστασή της. Σύρε την μπαταρία πάνω-κάτω για την τάση. Πάτα τον διακόπτη.',
+ simple:['V','R1','R2'],coach:'Τι θα γίνει αν αλλάξεις την αντίσταση μιας λάμπας; Σύρε οριζόντια πάνω της και δες.',
  bar:`<button data-act="fix" title="Νέες λάμπες">${UI.ico.reset} Νέες λάμπες</button><button data-act="sw" class="go blue">Διακόπτης</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{topo:'0-1',kind:'bulb',ctl:'V',V:6,I:.2,R1:20,R2:30,R3:40,R4:50,flow:true,meters:true},

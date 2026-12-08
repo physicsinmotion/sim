@@ -4,7 +4,7 @@ reg({id:'standing',cls:'c',isNew:true,title:'Στάσιμα Κύματα',sub:'�
  desc:'Χορδή με σταθερά άκρα. Δες δεσμούς και κοιλίες και βρες ποιες συχνότητες χωράνε.',
  art(c,w,h,col){const y=h/2,x0=18,x1=w-18;c.lineWidth=2.5;for(const s of[1,-1]){c.globalAlpha=s>0?1:.35;c.beginPath();for(let x=0;x<=1;x+=.01)c.lineTo(x0+x*(x1-x0),y-s*34*Math.sin(3*Math.PI*x));c.stroke();}
    c.globalAlpha=1;c.fillStyle=col;[1/3,2/3].forEach(f=>{c.beginPath();c.arc(x0+f*(x1-x0),y,5,0,7);c.fill();});c.beginPath();c.moveTo(x0,y-12);c.lineTo(x0,y+12);c.moveTo(x1,y-12);c.lineTo(x1,y+12);c.stroke();},
- coach:'Άλλαξε την αρμονική $n$ και μέτρα τους δεσμούς και τις κοιλίες. Σύρε το σημείο P πάνω στη χορδή.',
+ simple:['n','L','v'],coach:'Πόσους δεσμούς θα έχει η χορδή αν αυξήσεις το n; Μάντεψε και δοκίμασε.',
  bar:`<button data-act="pause" title="Παύση">${UI.ico.pause}</button><button data-act="slow" title="Αργή κίνηση">½×</button>`,
  gameActs:'<button data-act="check">Έλεγχος</button>',
  state:{n:3,L:1.2,v:60,A:1,comps:true,mark:true,env:true,slow:false,paused:false,plot:'env'},
