@@ -111,6 +111,7 @@ reg({id:'circular',cls:'b',title:'Ομαλή Κυκλική Κίνηση',sub:'�
    };}});
   return{
    probe:()=>({log:LOG.slice()}),probeReset(){LOG=[];},
+   pxm:()=>V3.on?0:sc,
    frame(dt){const k=S.slow?.35:1;
      if(run){const d=dt*k;t+=d;if(!cut){const prev=th1;th1+=omega(S.T,S.dir)*d;if(Math.floor(Math.abs(th1)/(2*Math.PI))>Math.floor(Math.abs(prev)/(2*Math.PI)))revs++;}
        else{cut.x+=cut.vx*d;cut.y+=cut.vy*d;cut.t+=d;

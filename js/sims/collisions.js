@@ -140,6 +140,7 @@ reg({id:'collisions',cls:'c',isNew:true,title:'Κρούσεις',sub:'Ορμή �
   api.disable('e',true);
   return{
    probe:()=>({runs:RUNS.slice()}),probeReset(){RUNS=[];},
+   pxm:()=>V3.on?0:sc,
    frame(dt){const k=S.slow?.3:1;if(run){const d=dt*k;t+=d;advance(d);record();}
      if(!V3.frame(dt))draw();if(api.tick()){graph();bars();}},
    destroy(){V3.destroy();},

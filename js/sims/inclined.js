@@ -91,6 +91,7 @@ reg({id:'inclined',cls:'a',title:'Κεκλιμένο Επίπεδο',sub:'Δυν
   matNote();reset();
   return{
    probe:()=>({runs:LOG.slice()}),probeReset(){LOG=[];},
+   pxm:()=>sc,
    frame(dt){if(run){step(dt*(S.slow?.35:1));values();if(!logged&&(t>1.2||status.startsWith('Έφτασε'))){logged=true;LOG.push({m:S.m,mu:S.mu,th:S.th,F:S.F,slid:Math.abs(s-s0)>.02,a:forces(v).a});}
       if(Math.abs(v)<1e-4&&Math.abs(forces(0).a)<1e-9){stuckT+=dt;}else stuckT=0;
       if(testing&&t>1.2){testing=false;run=false;const moved=Math.abs(s-s0)>.02;

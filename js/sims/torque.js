@@ -31,22 +31,24 @@ reg({id:'torque',cls:'c',isNew:true,title:'Ροπή και Ισορροπία',s
   function playLab(){api.btn('play',go?UI.ico.pause+' Παύση':UI.ico.play+' Άφησε');}
   function reset(){th=0;om=0;go=false;hold=true;tt=0;playLab();vals();}
   const lay=()=>{const W=api.W,H=api.H;const sc=Math.min(W*.8/4.3,(H-150)/3.1);return{W,H,sc,cx:W/2,cy:H*.4};};
-  function step(dt){if(!go)return;const I=Itot();const al=I>1e-9?g*Math.cos(th)*(S.M*rodArm()+S.m1*arm(S.a1)+S.m2*arm(S.a2))/I:0;
-    om+=(al-.8*om)*dt;th+=om*dt;tt+=dt;if(Math.abs(th)>=TM){th=Math.sign(th)*TM;om=0;}if(Math.abs(tauR())<1e-6){th=0;om=0;}}
+  let ck=0;function step(dt){if(!go)return;ck-=dt;if(ck<=0&&Math.abs(om)>.12){SFX.play('creak');ck=.55;}const I=Itot();const al=I>1e-9?g*Math.cos(th)*(S.M*rodArm()+S.m1*arm(S.a1)+S.m2*arm(S.a2))/I:0;
+    om+=(al-.8*om)*dt;th+=om*dt;tt+=dt;if(Math.abs(th)>=TM){th=Math.sign(th)*TM;if(Math.abs(om)>.05){SFX.play('bonk');api.shake&&api.shake();}om=0;}if(Math.abs(tauR())<1e-6){if(th!==0||Math.abs(om)>1e-3)SFX.play('ding');th=0;om=0;}}
   function draw(){const l=lay(),c=ctx,{W,H,sc,cx,cy}=l;
-    const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#f1f7ff');bg.addColorStop(1,'#cfe2f7');c.fillStyle=bg;c.fillRect(0,0,W,H);
-    c.fillStyle='#b5c7e6';c.fillRect(0,cy+1.9*sc,W,H);c.fillStyle='rgba(22,32,74,.15)';c.fillRect(0,cy+1.9*sc,W,3);
+    const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#27324f');bg.addColorStop(1,'#3b4a73');c.fillStyle=bg;c.fillRect(0,0,W,H);
+    c.strokeStyle='rgba(255,255,255,.05)';c.lineWidth=1;for(let y=0;y<cy+1.9*sc;y+=28){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();for(let x=((y/28|0)%2)*30;x<W;x+=60){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+28);c.stroke();}}
+    const fy=cy+1.9*sc,fg=c.createLinearGradient(0,fy,0,H);fg.addColorStop(0,'#b98a55');fg.addColorStop(1,'#7a5530');c.fillStyle=fg;c.fillRect(0,fy,W,H-fy);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,fy,W,4);
+    c.strokeStyle='rgba(60,35,12,.35)';c.lineWidth=1;for(let x=0;x<W;x+=70){c.beginPath();c.moveTo(x,fy);c.lineTo(x-20,H);c.stroke();}
     const px=cx,py=cy,cs=Math.cos(th),sn=Math.sin(th);const pos=a=>[px+(a-S.p)*sc*cs,py+(a-S.p)*sc*sn];
     // στήριγμα
-    c.fillStyle='#5b6795';c.beginPath();c.moveTo(px,py+3);c.lineTo(px-.28*sc,cy+1.9*sc);c.lineTo(px+.28*sc,cy+1.9*sc);c.closePath();c.fill();
+    shadowE(c,px+.1*sc,cy+1.9*sc+3,.42*sc,.07*sc,.35);
+    {const g2=c.createLinearGradient(px-.28*sc,0,px+.28*sc,0);g2.addColorStop(0,'#8c97b8');g2.addColorStop(.45,'#e4e9f7');g2.addColorStop(1,'#5b6795');c.fillStyle=g2;c.strokeStyle='#16204a';c.lineWidth=2.5;c.beginPath();c.moveTo(px,py+3);c.lineTo(px-.28*sc,cy+1.9*sc);c.lineTo(px+.28*sc,cy+1.9*sc);c.closePath();c.fill();c.stroke();}
     // ράβδος
-    const p0=pos(0),p1=pos(L);c.lineCap='round';c.strokeStyle='#16204a';c.lineWidth=Math.max(8,.14*sc);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke();
-    c.strokeStyle='#8fa8e6';c.lineWidth=Math.max(5,.09*sc);c.beginPath();c.moveTo(p0[0],p0[1]);c.lineTo(p1[0],p1[1]);c.stroke();
+    const p0=pos(0),p1=pos(L);c.save();c.translate(p0[0],p0[1]);c.rotate(th);{const rh=Math.max(10,.15*sc);c.save();c.shadowColor='rgba(0,0,0,.4)';c.shadowBlur=8;c.shadowOffsetY=5;woodBoard(c,-.05*sc,-rh/2,L*sc+.1*sc,rh,4);c.restore();}c.restore();c.lineCap='round';
     for(let i=0;i<=8;i++){const q=pos(i*.5),big=i%2===0;c.strokeStyle='rgba(22,32,74,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(q[0]-sn*(big?-.09:-.06)*sc,q[1]+cs*(big?-.09:-.06)*sc);c.lineTo(q[0]-sn*(big?-.2:-.12)*sc,q[1]+cs*(big?-.2:-.12)*sc);c.stroke();}
     c.fillStyle='#ffb547';c.strokeStyle='#16204a';c.lineWidth=3;c.beginPath();c.arc(px,py,.1*sc,0,7);c.fill();c.stroke();
     // σώματα
     const blk=(a,m,col,n)=>{if(m<=0)return;const q=pos(a),s=(.22+.07*m)*sc,len=.5*sc;c.strokeStyle='#16204a';c.lineWidth=2;c.beginPath();c.moveTo(q[0],q[1]);c.lineTo(q[0],q[1]+len);c.stroke();
-      c.fillStyle=col;c.strokeStyle='#16204a';c.lineWidth=2.5;c.beginPath();c.roundRect(q[0]-s/2,q[1]+len,s,s,6);c.fill();c.stroke();c.fillStyle='#fff';c.font='800 '+Math.round(Math.min(15,s*.5))+'px Inter,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('m'+(n==='1'?'₁':'₂'),q[0],q[1]+len+s/2);
+      shadowE(c,q[0]+3,cy+1.9*sc-2,s*.6,s*.12,.3);metalRect(c,q[0]-s/2,q[1]+len,s,s,col,6);c.strokeStyle='#e8ecf7';c.lineWidth=3;c.beginPath();c.arc(q[0],q[1]+len-3,4,0,7);c.stroke();c.fillStyle='#fff';c.font='800 '+Math.round(Math.min(15,s*.5))+'px Inter,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('m'+(n==='1'?'₁':'₂'),q[0],q[1]+len+s/2);
       if(S.fv){const k=.025*sc;arrow(c,q[0],q[1]+len+s,0,Math.max(10,m*g*k),'#7c3aed','$w_'+n+'$');}};
     blk(S.a1,S.m1,'#3d5cff','1');blk(S.a2,S.m2,'#ff8f00','2');
     if(S.M>0){const q=pos(L/2);if(S.fv)arrow(c,q[0],q[1]+.12*sc,0,Math.max(10,S.M*g*.025*sc),'#7c3aed','$w_ρ$');}
@@ -71,6 +73,7 @@ reg({id:'torque',cls:'c',isNew:true,title:'Ροπή και Ισορροπία',s
   vals();playLab();
   return{
    probe:()=>({th,go,target}),
+   pxm:()=>lay().sc,
    frame(dt){if(!api.W)return;step(dt);draw();},
    act(a){if(a==='reset'){reset();return;}
      if(a==='play'){api.coachOff();if(!go&&Math.abs(th)>=TM-1e-6){th=0;om=0;}go=!go;playLab();}

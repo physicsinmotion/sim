@@ -111,6 +111,7 @@ reg({id:'loop',cls:'b',title:'Κατακόρυφη Ανακύκλωση',sub:'Ε
    };}});
   return{
    probe:()=>({log:LOG.slice(),umin:Math.sqrt(5*g*S.R)}),probeReset(){LOG=[];},
+   pxm:()=>V3.on?0:sc,
    frame(dt){if(run){const k=S.slow?.35:1,n=20,h=dt*k/n;for(let i=0;i<n;i++){if(st.mode==='rope')stepRope(h);else if(st.mode==='free'||st.mode==='cut')stepFree(h);if(!run)break;}t+=dt*k;
       const p=pos(),v=vel();trail.push([p.x,p.y]);if(trail.length>240)trail.shift();hist.push([t,st.mode==='rope'?tension(st.phi,st.w):0,Math.hypot(v.x,v.y)]);if(hist.length>1500)hist.shift();
       if(st.mode==='rope'&&!status.startsWith('Χαλ')&&st.loops===0&&Math.abs(st.w)<.02&&st.maxPhi<Math.PI/2)setStatus('Ταλαντώνεται σαν εκκρεμές');
