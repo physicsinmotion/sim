@@ -1,5 +1,5 @@
 /* ============ Κρούσεις ============ */
-reg({id:'collisions',cls:'c',isNew:true,title:'Κρούσεις',sub:'Ορμή και ενέργεια',game:true,secret:['P0','P1','K0','K1','Q','v1','v2'],
+reg({id:'collisions',inScene:true,cls:'c',isNew:true,title:'Κρούσεις',sub:'Ορμή και ενέργεια',game:true,secret:['P0','P1','K0','K1','Q','v1','v2'],
  desc:'Δύο σώματα συγκρούονται: ελαστικά, πλαστικά ή πλάγια. Δες την ορμή να διατηρείται και την ενέργεια να χάνεται.',
  art(c,w,h,col){const y=h/2;c.lineWidth=2.5;
    c.fillStyle=col;c.beginPath();c.arc(w*.3,y,15,0,7);c.fill();c.fillStyle='#ffb547';c.beginPath();c.arc(w*.66,y+3,11,0,7);c.fill();
@@ -7,8 +7,8 @@ reg({id:'collisions',cls:'c',isNew:true,title:'Κρούσεις',sub:'Ορμή �
    ar(w*.12,w*.24,y-28,col);ar(w*.72,w*.88,y-3,'#ffb547');c.setLineDash([3,4]);c.strokeStyle='rgba(255,255,255,.4)';c.beginPath();c.moveTo(w*.3,y+22);c.lineTo(w*.66,y+22);c.stroke();c.setLineDash([]);},
  simple:['m1','u1','m2'],coach:'Πού θα πάει το κάθε σώμα μετά την κρούση; Μάντεψε και πάτα ▶.',
  bar:`<button data-act="reset" title="Επαναφορά">${UI.ico.reset}</button>${UI.playBtn}<button data-act="slow" title="Αργή κίνηση">½×</button>${K3.btn}`,
- overlay:K3.tool([['34','3/4'],['top','Από πάνω'],['low','Χαμηλά']]),
- state:{m1:2,u1:4,m2:2,u2:0,d:0,kind:'el',e:1,uv:true,pv:false,cm:false,trail:true,plot:'p',slow:false},
+ overlay:K3.tool([['34','3/4'],['top','Από πάνω'],['low','Χαμηλά']])+'<div class="ov kchips"><button data-act="kk_el" data-kk="el">Ελαστική</button><button data-act="kk_in" data-kk="in">Ανελαστική</button><button data-act="kk_pl" data-kk="pl">Πλαστική</button></div>',
+ state:{x1:null,x2:null,m1:2,u1:4,m2:2,u2:0,d:0,kind:'el',e:1,uv:true,pv:false,cm:false,trail:true,plot:'p',slow:false},
  panel:
   UI.sec('Είδος κρούσης','<div style="margin-bottom:14px">'+UI.seg('kind',[['el','Ελαστική'],['in','Ανελαστική'],['pl','Πλαστική']],'el')+'</div>'+UI.range('e','Συντελεστής αποκατάστασης $e$',0,1,.05,1,'',2)+UI.range('d','Πλάγια κρούση: μετατόπιση $d$',-.7,.7,.05,0,'m',2))+
   UI.sec('<span style="color:#5b8cff">●</span> Σώμα 1',UI.range('m1','Μάζα $m_1$',.5,5,.5,2,'kg',1)+UI.range('u1','Ταχύτητα $u_1$',0,8,.5,4,'m/s',1))+
@@ -30,11 +30,13 @@ reg({id:'collisions',cls:'c',isNew:true,title:'Κρούσεις',sub:'Ορμή �
   const K=()=>.5*b1.m*(b1.vx*b1.vx+b1.vy*b1.vy)+.5*b2.m*(b2.vx*b2.vx+b2.vy*b2.vy);
   const cm=()=>{const M=b1.m+b2.m;return[(b1.m*b1.x+b2.m*b2.x)/M,(b1.m*b1.y+b2.m*b2.y)/M];};
   let P0=[0,0],K0=0;
-  function init(){b1=body(-4,0,S.u1,S.m1);b2=body(1.5,S.d,S.u2,S.m2);P0=P();K0=K();}
+  const free=()=>!S.mode||S.mode==='explore';
+  function init(){b1=body(free()&&S.x1!=null?S.x1:-4,0,S.u1,S.m1);b2=body(free()&&S.x2!=null?S.x2:1.5,S.d,S.u2,S.m2);P0=P();K0=K();}
+  function chips(){const g=api.isGame();document.querySelectorAll('#simView .kchips').forEach(k=>{k.style.display=g?'none':'';k.querySelectorAll('[data-kk]').forEach(b=>b.classList.toggle('on',b.dataset.kk===S.kind));});}
   function playLab(){api.btn('play',run?UI.ico.pause+' Παύση':done?UI.ico.play+' Ξανά':t>0?UI.ico.play+' Συνέχεια':UI.ico.play+' Εκκίνηση');}
   function vals(){api.out('P0',fmt(Math.hypot(P0[0],P0[1]),2)+' kg·m/s');api.out('K0',fmt(K0,1)+' J');api.out('e',S.kind==='el'?'1':S.kind==='pl'?'0':fmt(S.e,2));
     if(!outcome)['P1','K1','Q','v1','v2'].forEach(k=>api.out(k,'–'));}
-  function reset(){init();t=0;run=false;hit=false;stuck=false;thit=0;done=false;outcome=null;tr1=[];tr2=[];trc=[];hist=[];playLab();vals();}
+  function reset(){init();t=0;run=false;hit=false;stuck=false;thit=0;done=false;outcome=null;tr1=[];tr2=[];trc=[];hist=[];playLab();vals();chips();}
   const move=(b,d)=>{b.x+=b.vx*d;b.y+=b.vy*d;};
   const sp=(vx,vy)=>Math.hypot(vx,vy);
   function vtxt(b){return Math.abs(S.d)<.001||stuck?fmt(b.vx,2)+' m/s':fmt(sp(b.vx,b.vy),2)+' m/s, '+fmt(((Math.atan2(b.vy,b.vx)*180/Math.PI)+360)%360,0)+'°';}
@@ -69,6 +71,7 @@ reg({id:'collisions',cls:'c',isNew:true,title:'Κρούσεις',sub:'Ορμή �
   const ku=()=>sc*.22;
   const tipX=(b,u)=>{const L=Math.abs(u)*ku(),mn=b.r*sc+18;return SX(b.x)+(u<0?-1:1)*Math.max(L,mn);};
   const canGrab=()=>t===0&&!run&&S.mode!=='game';
+  const MB=64;function mbtn(c,x,y,ch){c.save();c.fillStyle='#ffd400';c.strokeStyle='#16204a';c.lineWidth=2.5;c.beginPath();c.arc(x,y,14,0,7);c.fill();c.stroke();c.fillStyle='#16204a';c.font='900 19px Inter,system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(ch,x,y+1);c.restore();}
   function hud(){const p=P();api.hud([['t',fmt(t,2)+' s'],['p_{ολ}',fmt(Math.hypot(p[0],p[1]),2)+' kg·m/s'],['K',fmt(K(),1)+' J']]);}
   function draw(){const W=api.W,H=api.H,c=ctx;cx=W/2;cy=(H-70)/2+8;sc=Math.max(20,Math.min(W*.94/13,(H-130)/7.4));
     const bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#3a2a1c');bg.addColorStop(1,'#241810');c.fillStyle=bg;c.fillRect(0,0,W,H);
@@ -84,7 +87,7 @@ reg({id:'collisions',cls:'c',isNew:true,title:'Κρούσεις',sub:'Ορμή �
       c.fillStyle='#e53935';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(x,y-9);c.lineTo(x+9,y);c.lineTo(x,y+9);c.lineTo(x-9,y);c.closePath();c.fill();c.stroke();pill(c,x,y-22,'ΚΜ','#e53935','#fff',11);}
     // bodies
     [[b1,'#3d5cff','1'],[b2,'#ff8f00','2']].forEach(([b,col,n])=>{const x=SX(b.x),y=SY(b.y),r=b.r*sc;ball3d(c,x,y,r,col,{num:n});});
-    const idle=t===0&&!hit;[[b1,S.m1,'1'],[b2,S.m2,'2']].forEach(([b,m,n])=>{if(idle)pill(c,SX(b.x),SY(b.y)+b.r*sc+16,'$m_'+n+'$ = '+fmt(m,1)+' kg','#fff','#16204a',11);else TX.draw(c,'$m_'+n+'$',SX(b.x),SY(b.y)+b.r*sc+12,15,'#16204a','center');});
+    const idle=t===0&&!hit;[[b1,S.m1,'1'],[b2,S.m2,'2']].forEach(([b,m,n])=>{if(idle){const px=SX(b.x),py=SY(b.y)+b.r*sc+16;pill(c,px,py,'$m_'+n+'$ = '+fmt(m,1)+' kg','#fff','#16204a',11);if(canGrab()){mbtn(c,px-MB,py,'−');mbtn(c,px+MB,py,'+');}}else TX.draw(c,'$m_'+n+'$',SX(b.x),SY(b.y)+b.r*sc+12,15,'#16204a','center');});
     // arrows
     const pr=hit?'′':'';
     [[b1,'1'],[b2,'2']].forEach(([b,n])=>{const x=SX(b.x),y=SY(b.y);
@@ -146,23 +149,28 @@ reg({id:'collisions',cls:'c',isNew:true,title:'Κρούσεις',sub:'Ορμή �
    frame(dt){const k=S.slow?.3:1;if(run){const d=dt*k;t+=d;advance(d);record();}
      if(!V3.frame(dt))draw();if(api.tick()){graph();bars();}},
    destroy(){V3.destroy();},
-   act(a){if(V3.act(a))return;
+   act(a){if(a&&a.startsWith('kk_')){if(api.isGame())return;const b=api.$(`[data-seg="kind"] button[data-v="${a.slice(3)}"]`);b&&b.click();setTimeout(chips,0);return;}if(V3.act(a))return;
      if(a==='play'){api.coachOff();if(done){reset();run=true;}else run=!run;playLab();}
      if(a==='reset')reset();
      if(a==='slow'){S.slow=!S.slow;api.btn('slow',null,S.slow);}},
-   change(k){if(k==='_x'){reset();return;}if(k==='kind'){if(S.kind==='el')api.set('e',1);else if(S.kind==='pl')api.set('e',0);else if(S.e===0||S.e===1)api.set('e',.5);api.disable('e',S.kind!=='in'||api.isGame());}
+   change(k){if(k==='_x'){reset();return;}if(k==='kind')setTimeout(chips,0);if(k==='kind'){if(S.kind==='el')api.set('e',1);else if(S.kind==='pl')api.set('e',0);else if(S.e===0||S.e===1)api.set('e',.5);api.disable('e',S.kind!=='in'||api.isGame());}
      if(['m1','m2','u1','u2','d','kind','e'].includes(k))reset();},
-   mode(g){['kind','e','d','u2','m2','m1','u1'].forEach(k=>api.disable(k,g));
+   mode(g){S.x1=null;S.x2=null;chips();['kind','e','d','u2','m2','m1','u1'].forEach(k=>api.disable(k,g));
      if(!g){goal=null;api.set('kind','el');api.set('e',1);api.set('d',0);api.set('u2',0);api.set('m1',2);api.set('m2',2);api.set('u1',4);api.disable('e',true);}reset();},
    newRound,
    hit(p){if(V3.on)return V3.hit(p);if(!canGrab())return null;
-     if(Math.hypot(p.x-tipX(b1,S.u1),p.y-SY(b1.y))<22)return'u1';if(Math.hypot(p.x-tipX(b2,S.u2),p.y-SY(b2.y))<22)return'u2';return null;},
-   down(k,p,d){if(V3.on)return V3.down(k,p,d);},
+     for(const [b,n] of [[b1,1],[b2,2]]){const px=SX(b.x),py=SY(b.y)+b.r*sc+16;if(Math.hypot(p.x-(px-MB),p.y-py)<20)return'm'+n+'-';if(Math.hypot(p.x-(px+MB),p.y-py)<20)return'm'+n+'+';}
+     if(Math.hypot(p.x-tipX(b1,S.u1),p.y-SY(b1.y))<22)return'u1';if(Math.hypot(p.x-tipX(b2,S.u2),p.y-SY(b2.y))<22)return'u2';
+     if(free()){if(Math.hypot(p.x-SX(b2.x),p.y-SY(b2.y))<Math.max(20,b2.r*sc+4))return'p2';if(Math.hypot(p.x-SX(b1.x),p.y-SY(b1.y))<Math.max(20,b1.r*sc+4))return'p1';}return null;},
+   down(k,p,d){if(V3.on)return V3.down(k,p,d);if(k[0]==='m'){const key=k[1]==='1'?'m1':'m2',v=clamp(S[key]+(k[2]==='+'?.5:-.5),.5,5);api.set(key,v);SFX.play('pop');reset();}},
    drag(k,p,d){if(V3.on)return V3.drag(k,p,d);if(!canGrab())return;
+     if(k[0]==='m')return;
+     if(k==='p1'){S.x1=clamp(Math.round((p.x-cx)/sc*10)/10,-6.4+b1.r,S.x2-b1.r-b2.r-.2);reset();return;}
+     if(k==='p2'){S.x2=clamp(Math.round((p.x-cx)/sc*10)/10,S.x1+b1.r+b2.r+.2,6.4-b2.r);const dl=api.$('[data-k="d"]'),dm=dl?+dl.max:1;api.set('d',clamp(Math.round(-(p.y-cy)/sc*10)/10,-dm,dm));reset();return;}
      if(k==='u1'){api.set('u1',clamp(Math.round((p.x-SX(b1.x))/ku()*2)/2,0,8));}else if(k==='u2'){api.set('u2',clamp(Math.round((p.x-SX(b2.x))/ku()*2)/2,-6,6));}
      reset();},
    up(k,p,d){if(V3.on)V3.up(k,p,d);},
-   cursor:k=>k==='orbit'?'grab':'ew-resize',
+   cursor:k=>k==='orbit'?'grab':k&&k[0]==='m'?'pointer':k&&k[0]==='p'?'grab':'ew-resize',
    tap(){api.tip();},
   };
  }});

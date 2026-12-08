@@ -165,14 +165,14 @@ function openShare(sim,api){closeShare();
 /* ---------------- shell / mount ---------------- */
 function mount(sim,root){
   const game=!!sim.game;
-  root.innerHTML=`<div class="sim">
+  root.innerHTML=`<div class="sim${sim.inScene?' so':''}">
    <div class="top"><button class="back" aria-label="Πίσω">←</button><div class="t"><h2>${sim.title}</h2><small>${CLS[sim.cls][0]}${sim.sub?' · '+sim.sub:''}</small></div><div class="sp"></div><button class="back sh" aria-label="Κοινοποίηση και QR" title="Κοινοποίηση και QR"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button><button class="back fs" aria-label="Πλήρης οθόνη" title="Πλήρης οθόνη (F)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     ${game||sim.activity||sim.exercises?`<div class="mode" role="tablist" aria-label="Τρόπος"><button data-m="explore" class="on">Εξερεύνηση</button><button data-try>Δοκίμασε ▸</button>${sim.activity?'<button data-m="act" class="sub">Διερεύνηση</button>':''}${sim.exercises?'<button data-m="ex" class="sub">Ασκήσεις</button>':''}${game?'<button data-m="game" class="sub">Παιχνίδι ★</button>':''}</div>`:''}</div>
    <div class="scene"><canvas></canvas><div class="ov hud"></div>${sim.overlay||''}
     <div class="ov game"><div class="lv" data-g="toggle" title="Σύμπτυξη"><span>▾ Επίπεδο <span data-g="lv">1</span></span><span class="stars" data-g="sc">★ 0</span></div><div class="goal" data-g="goal"></div><div class="tries" data-g="tries"></div><div class="acts" data-g="acts">${sim.gameActs||''}</div><div class="hint" data-g="hint">Θέλω βοήθεια</div><div class="hintTxt" data-g="hintTxt"></div></div>
     <div class="ov actbox" role="region" aria-label="Διερεύνηση" aria-live="polite"></div>
     ${sim.coach?`<div class="ov coach">${sim.coach}</div>`:''}<div class="ov banner"></div><div class="tip"></div>
-    <div class="ov bar">${sim.bar||''}<button data-act="tools" title="Εργαλεία"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg></button><button data-act="snd" class="${PL.mute?'':'on'}" title="Ήχος">${UI.ico.snd}</button></div></div>
+    <div class="ov bar">${sim.bar||''}<button data-act="tools" title="Εργαλεία"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/></svg></button><button data-act="fsx" class="fsx" title="Έξοδος από πλήρη οθόνη"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button data-act="snd" class="${PL.mute?'':'on'}" title="Ήχος">${UI.ico.snd}</button></div></div>
    <aside class="panel">${sim.panel||''}</aside></div>`;
   const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
   const cv=$('.scene>canvas'),ctx=cv.getContext('2d'),scene=$('.scene');
@@ -257,8 +257,12 @@ function mount(sim,root){
     const tray=document.createElement('div');tray.className='tbtray';box.appendChild(tray);
     const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','tbsvg');box.appendChild(svg);
     const el=(n,a,par=svg)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);par.appendChild(e);return e;};
-    const drag=(h,f)=>{h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();h.setPointerCapture(e.pointerId);const r=scene.getBoundingClientRect();
-      const mv=ev=>f(ev.clientX-r.left,ev.clientY-r.top);h.addEventListener('pointermove',mv);const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);};h.addEventListener('pointerup',up);});};
+    const lead=el('line',{stroke:'#fff','stroke-width':2,'stroke-dasharray':'3 4',opacity:.85});lead.style.display='none';const ldot=el('circle',{r:5,fill:'rgba(255,255,255,.55)'});ldot.style.display='none';
+    const drag=(h,f)=>{h.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();h.setPointerCapture(e.pointerId);const r=scene.getBoundingClientRect(),lift=e.pointerType==='touch'?64:0;
+      const mv=ev=>{const x=ev.clientX-r.left,y=ev.clientY-r.top;f(x,y-lift);if(lift){lead.setAttribute('x1',x);lead.setAttribute('y1',y-lift);lead.setAttribute('x2',x);lead.setAttribute('y2',y);ldot.setAttribute('cx',x);ldot.setAttribute('cy',y);lead.style.display=ldot.style.display='';}};
+      if(lift)mv(e);h.addEventListener('pointermove',mv);const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);lead.style.display=ldot.style.display='none';};h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up);});};
+    const crossE=[];const cross=g=>{const e=el('path',{stroke:'#16204a','stroke-width':1.6,fill:'none','pointer-events':'none'},g);crossE.push(e);return e;};
+    const setCross=(e,x,y)=>e.setAttribute('d',`M${x-9} ${y}H${x+9}M${x} ${y-9}V${y+9}`);
     const W=()=>scene.clientWidth,H=()=>scene.clientHeight;
     /* χρονόμετρο */
     const sw=document.createElement('div');sw.className='tbw';sw.style.display='none';sw.innerHTML='<div class="tbh"><span>⏱ Χρονόμετρο</span><b data-x>✕</b></div><div class="swd">00:00.00</div><div class="swb"><button data-s>Έναρξη</button><button data-r>Μηδέν</button></div>';box.appendChild(sw);
@@ -274,10 +278,11 @@ function mount(sim,root){
     const gp=el('g',{});gp.style.display='none';const P={x:0,y:0,a1:0,a2:Math.PI/3,L:90,init:false};
     const l1=el('line',{stroke:'#ffd400','stroke-width':3,'stroke-linecap':'round'},gp),l2=el('line',{stroke:'#ffd400','stroke-width':3,'stroke-linecap':'round'},gp),arc=el('path',{fill:'rgba(255,212,0,.22)',stroke:'#ffd400','stroke-width':1.5},gp),
       tx=el('text',{fill:'#fff','font-size':15,'font-weight':800,'text-anchor':'middle','paint-order':'stroke',stroke:'#16204a','stroke-width':4},gp),
-      hc=el('circle',{r:12,fill:'#fff',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gp),h1=el('circle',{r:11,fill:'#ffd400',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gp),h2=el('circle',{r:11,fill:'#ffd400',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gp);
+      hc=el('circle',{r:12,fill:'rgba(255,255,255,.75)',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gp),h1=el('circle',{r:11,fill:'rgba(255,212,0,.7)',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gp),h2=el('circle',{r:11,fill:'rgba(255,212,0,.7)',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gp);
+    const xc=cross(gp),x1=cross(gp),x2=cross(gp);
     function updPr(){const x=P.x,y=P.y,e1=[x+P.L*Math.cos(P.a1),y-P.L*Math.sin(P.a1)],e2=[x+P.L*Math.cos(P.a2),y-P.L*Math.sin(P.a2)];
       l1.setAttribute('x1',x);l1.setAttribute('y1',y);l1.setAttribute('x2',e1[0]);l1.setAttribute('y2',e1[1]);l2.setAttribute('x1',x);l2.setAttribute('y1',y);l2.setAttribute('x2',e2[0]);l2.setAttribute('y2',e2[1]);
-      hc.setAttribute('cx',x);hc.setAttribute('cy',y);h1.setAttribute('cx',e1[0]);h1.setAttribute('cy',e1[1]);h2.setAttribute('cx',e2[0]);h2.setAttribute('cy',e2[1]);
+      setCross(xc,x,y);setCross(x1,e1[0],e1[1]);setCross(x2,e2[0],e2[1]);hc.setAttribute('cx',x);hc.setAttribute('cy',y);h1.setAttribute('cx',e1[0]);h1.setAttribute('cy',e1[1]);h2.setAttribute('cx',e2[0]);h2.setAttribute('cy',e2[1]);
       let d=((P.a2-P.a1)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const sg=d>Math.PI;const ang=sg?2*Math.PI-d:d,r=34,s1=sg?P.a2:P.a1,s2=s1+ang;
       arc.setAttribute('d',`M${x} ${y}L${x+r*Math.cos(s1)} ${y-r*Math.sin(s1)}A${r} ${r} 0 ${ang>Math.PI?1:0} 0 ${x+r*Math.cos(s2)} ${y-r*Math.sin(s2)}Z`);
       const m=s1+ang/2;tx.setAttribute('x',x+(r+24)*Math.cos(m));tx.setAttribute('y',y-(r+24)*Math.sin(m)+5);tx.textContent=fmt(ang*180/Math.PI,1)+'°';}
@@ -286,9 +291,10 @@ function mount(sim,root){
     /* μετροταινία */
     const gt=el('g',{});gt.style.display='none';const Q={ax:0,ay:0,bx:0,by:0};
     const tl=el('line',{stroke:'#00ff9d','stroke-width':3,'stroke-dasharray':'8 5','stroke-linecap':'round'},gt),tt=el('text',{fill:'#fff','font-size':15,'font-weight':800,'text-anchor':'middle','paint-order':'stroke',stroke:'#16204a','stroke-width':4},gt),
-      ta=el('circle',{r:11,fill:'#00ff9d',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gt),tb=el('circle',{r:11,fill:'#00ff9d',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gt);
+      ta=el('circle',{r:11,fill:'rgba(0,255,157,.6)',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gt),tb=el('circle',{r:11,fill:'rgba(0,255,157,.6)',stroke:'#16204a','stroke-width':2.5,class:'tbh2'},gt);
+    const xa=cross(gt),xb=cross(gt);
     function updTp(){if(gt.style.display==='none')return;const k=inst.pxm?inst.pxm():0;tl.setAttribute('x1',Q.ax);tl.setAttribute('y1',Q.ay);tl.setAttribute('x2',Q.bx);tl.setAttribute('y2',Q.by);
-      ta.setAttribute('cx',Q.ax);ta.setAttribute('cy',Q.ay);tb.setAttribute('cx',Q.bx);tb.setAttribute('cy',Q.by);tt.setAttribute('x',(Q.ax+Q.bx)/2);tt.setAttribute('y',(Q.ay+Q.by)/2-12);
+      setCross(xa,Q.ax,Q.ay);setCross(xb,Q.bx,Q.by);ta.setAttribute('cx',Q.ax);ta.setAttribute('cy',Q.ay);tb.setAttribute('cx',Q.bx);tb.setAttribute('cy',Q.by);tt.setAttribute('x',(Q.ax+Q.bx)/2);tt.setAttribute('y',(Q.ay+Q.by)/2-12);
       tt.textContent=k?fmt(Math.hypot(Q.bx-Q.ax,Q.by-Q.ay)/k,2)+' m':'–';}
     drag(ta,(x,y)=>{Q.ax=clamp(x,6,W()-6);Q.ay=clamp(y,6,H()-6);updTp();});drag(tb,(x,y)=>{Q.bx=clamp(x,6,W()-6);Q.by=clamp(y,6,H()-6);updTp();});
     const SHOW={sw:false,pr:false,tp:false};
@@ -304,7 +310,7 @@ function mount(sim,root){
   {let lt=0;root.addEventListener('input',e=>{if(e.target.type!=='range')return;const n=performance.now();if(n-lt<70)return;lt=n;SFX.play('tick');if(navigator.vibrate)navigator.vibrate(4);},{capture:true});}
   const ac=new AbortController();api.signal=ac.signal;
   root.addEventListener('click',e=>{if(api.dead)return;const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
-    if(a==='snd'){PL.mute=!PL.mute;b.classList.toggle('on',!PL.mute);return;}if(a==='tools'){TBX.toggle();b.classList.toggle('on',TBX.open);SFX.play('click');return;}inst.act&&inst.act(a,b);},{signal:ac.signal});
+    if(a==='snd'){PL.mute=!PL.mute;b.classList.toggle('on',!PL.mute);return;}if(a==='fsx'){api.fullscreen();return;}if(a==='tools'){TBX.toggle();b.classList.toggle('on',TBX.open);SFX.play('click');return;}inst.act&&inst.act(a,b);},{signal:ac.signal});
   $('.back').onclick=()=>go('home');$('.sh').onclick=()=>openShare(sim,api);
   const fsBtn=$('.fs');if(!document.fullscreenEnabled)fsBtn.style.display='none';
   api.fullscreen=()=>{try{if(document.fullscreenElement){document.exitFullscreen();screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}else{const r=root.querySelector('.sim').requestFullscreen();if(r&&r.then&&matchMedia('(max-width:860px)').matches)r.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{});}}catch(e){}};fsBtn.onclick=api.fullscreen;

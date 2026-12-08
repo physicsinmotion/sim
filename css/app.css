@@ -399,7 +399,7 @@ button.gh:hover{background:rgba(255,255,255,.04)}
 .tbx{position:absolute;inset:0;pointer-events:none;z-index:6}
 .tbsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .tbh2{pointer-events:auto;cursor:grab;touch-action:none}
-.tbtray{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+.tbtray{position:absolute;top:56px;right:10px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
 .tbtray button{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(18,22,52,.92);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;min-height:40px;backdrop-filter:blur(6px)}
 .tbtray button.on{background:#3d6bff;border-color:#9bb3ff}
 @media (max-width:700px){.tbtray button span{display:none}.tbtray button{padding:8px 10px;font-size:16px}}
@@ -416,3 +416,12 @@ button.gh:hover{background:rgba(255,255,255,.04)}
 .panel.tabbed:not([data-t=set]) .morebtn{display:none!important}
 .panel.tabbed[data-t=set] .morebtn{display:block}
 .mode button.sub{display:none}.mode.tr button.sub{display:inline-block}.mode.tr [data-try]{display:none}
+
+/* πλήρης οθόνη μόνο με τη σκηνή (sims με επεξεργασία μέσα στη σκηνή) */
+.sim.so:fullscreen .panel,.sim.so:fullscreen .top{display:none!important}
+.sim.so:fullscreen{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr)!important;height:100dvh}
+.bar .fsx{display:none}.sim:fullscreen .bar .fsx{display:inline-flex}
+.kchips{top:8px;right:8px;display:flex;gap:4px;pointer-events:auto;background:rgba(18,22,52,.82);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:3px;backdrop-filter:blur(6px);z-index:5}
+.kchips button{padding:7px 10px;border-radius:9px;font-size:12.5px;font-weight:700;color:#c9c3ea;white-space:nowrap;min-height:34px}
+.kchips button.on{background:var(--warm);color:#1b1300}
+.kchips .sp{width:1px;background:rgba(255,255,255,.2);margin:4px 2px}
